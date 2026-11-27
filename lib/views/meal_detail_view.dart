@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/meal_detail.dart';
 import '../viewmodels/meal_detail_viewmodel.dart';
 import '../viewmodels/view_state.dart';
+import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
 
 /// Tela 5 - Detalhes da receita.
@@ -22,26 +23,43 @@ class MealDetailView extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => MealDetailViewModel(mealId: mealId)..loadDetail(),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(mealName, overflow: TextOverflow.ellipsis),
-        ),
-        body: SafeArea(
+        body: ResponsiveSafeArea(
           child: Consumer<MealDetailViewModel>(
             builder: (context, viewModel, _) {
-              switch (viewModel.state) {
-                case ViewState.loading:
-                  return const LoadingStateWidget();
-                case ViewState.error:
-                  return ErrorStateWidget(
-                    message: viewModel.errorMessage,
-                    onRetry: viewModel.loadDetail,
-                  );
-                case ViewState.empty:
-                  return const EmptyStateWidget(
-                      message: 'Detalhes da receita não encontrados.');
-                case ViewState.success:
-                  return _MealDetailContent(meal: viewModel.meal!);
-              }
+              return CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    title: Text(mealName, overflow: TextOverflow.ellipsis),
+                    centerTitle: true,
+                    backgroundColor: Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    pinned: false,
+                    floating: false,
+                    snap: false,
+                  ),
+                  switch (viewModel.state) {
+                    ViewState.loading => const SliverFillRemaining(
+                      child: LoadingStateWidget(),
+                    ),
+                    ViewState.error => SliverFillRemaining(
+                      child: ErrorStateWidget(
+                        message: viewModel.errorMessage,
+                        onRetry: viewModel.loadDetail,
+                      ),
+                    ),
+                    ViewState.empty => const SliverFillRemaining(
+                      child: EmptyStateWidget(
+                        message: 'Detalhes da receita não encontrados.',
+                      ),
+                    ),
+                    ViewState.success => _MealDetailContent(
+                      meal: viewModel.meal!,
+                    ),
+                  },
+                ],
+              );
             },
           ),
         ),
@@ -59,60 +77,62 @@ class _MealDetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return ListView(
+    return SliverPadding(
       padding: const EdgeInsets.all(16),
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Image.network(
-              meal.thumbUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Center(child: Icon(Icons.restaurant, size: 64)),
+      sliver: SliverList(
+        delegate: SliverChildListDelegate([
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.network(
+                meal.thumbUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Center(child: Icon(Icons.restaurant, size: 64)),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        Text(meal.name, style: textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (meal.category.isNotEmpty)
-              Chip(
-                avatar: const Icon(Icons.category, size: 18),
-                label: Text(meal.category),
+          const SizedBox(height: 16),
+          Text(meal.name, style: textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (meal.category.isNotEmpty)
+                Chip(
+                  avatar: const Icon(Icons.category, size: 18),
+                  label: Text(meal.category),
+                ),
+              if (meal.area.isNotEmpty)
+                Chip(
+                  avatar: const Icon(Icons.public, size: 18),
+                  label: Text(meal.area),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text('Ingredientes', style: textTheme.titleLarge),
+          const SizedBox(height: 8),
+          ...meal.ingredients.map(
+            (item) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('•  '),
+                  Expanded(child: Text(item)),
+                ],
               ),
-            if (meal.area.isNotEmpty)
-              Chip(
-                avatar: const Icon(Icons.public, size: 18),
-                label: Text(meal.area),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text('Ingredientes', style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        ...meal.ingredients.map(
-          (item) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('•  '),
-                Expanded(child: Text(item)),
-              ],
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-        Text('Modo de preparo', style: textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Text(meal.instructions),
-      ],
+          const SizedBox(height: 16),
+          Text('Modo de preparo', style: textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(meal.instructions),
+        ]),
+      ),
     );
   }
 }

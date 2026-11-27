@@ -13,7 +13,13 @@ class LoadingStateWidget extends StatelessWidget {
 /// Estado "vazio".
 class EmptyStateWidget extends StatelessWidget {
   final String message;
-  const EmptyStateWidget({super.key, required this.message});
+  final Color? foregroundColor;
+
+  const EmptyStateWidget({
+    super.key,
+    required this.message,
+    this.foregroundColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +29,13 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.search_off, size: 64),
+            Icon(Icons.search_off, size: 64, color: foregroundColor),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: foregroundColor),
+            ),
           ],
         ),
       ),
@@ -37,11 +47,13 @@ class EmptyStateWidget extends StatelessWidget {
 class ErrorStateWidget extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
+  final Color? foregroundColor;
 
   const ErrorStateWidget({
     super.key,
     required this.message,
     required this.onRetry,
+    this.foregroundColor,
   });
 
   @override
@@ -52,10 +64,17 @@ class ErrorStateWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline,
-                size: 64, color: Theme.of(context).colorScheme.error),
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Theme.of(context).colorScheme.error,
+            ),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: foregroundColor),
+            ),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: onRetry,
@@ -69,7 +88,7 @@ class ErrorStateWidget extends StatelessWidget {
   }
 }
 
-/// Miniatura de imagem da internet, com ícone caso a imagem falhe.
+/// Miniatura circular de imagem da internet, com ícone caso a imagem falhe.
 class NetworkThumb extends StatelessWidget {
   final String url;
   final double size;
@@ -78,8 +97,7 @@ class NetworkThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+    return ClipOval(
       child: SizedBox(
         width: size,
         height: size,

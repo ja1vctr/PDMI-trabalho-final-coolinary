@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:provider/provider.dart';
 
 import '../models/meals_query.dart';
 import '../viewmodels/search_viewmodel.dart';
 import 'meals_view.dart';
+import 'widgets/responsive_safe_area.dart';
 
 /// Tela 3 - Formulário de busca (com validação).
 class SearchView extends StatelessWidget {
@@ -52,53 +54,69 @@ class _SearchFormState extends State<_SearchForm> {
     final viewModel = context.read<SearchViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Buscar receita')),
-      body: SafeArea(
-        // ListView evita overflow quando o teclado abre.
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  DropdownButtonFormField<MealsQueryType>(
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo de busca',
-                      border: OutlineInputBorder(),
-                    ),
-                    hint: const Text('Selecione'),
-                    items: viewModel.searchTypes
-                        .map((type) => DropdownMenuItem(
-                              value: type,
-                              child: Text(viewModel.labelFor(type)),
-                            ))
-                        .toList(),
-                    onChanged: viewModel.selectType,
-                    validator: viewModel.validateType,
+      body: ResponsiveSafeArea(
+        // backgroundAsset: 'assets/listas_background.jpg',
+        child: CustomScrollView(
+          slivers: [
+            const SliverAppBar(
+              title: Text('Buscar receita'),
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              pinned: false,
+              floating: false,
+              snap: false,
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverToBoxAdapter(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DropdownButtonFormField<MealsQueryType>(
+                        decoration: const InputDecoration(
+                          labelText: 'Tipo de busca',
+                          border: OutlineInputBorder(),
+                        ),
+                        hint: const Text('Selecione'),
+                        items: viewModel.searchTypes
+                            .map(
+                              (type) => DropdownMenuItem(
+                                value: type,
+                                child: Text(viewModel.labelFor(type)),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: viewModel.selectType,
+                        validator: viewModel.validateType,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _termController,
+                        decoration: const InputDecoration(
+                          labelText: 'Termo de busca',
+                          helperText:
+                              'A API está em inglês. Ex.: chicken, beef, pasta',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                        textInputAction: TextInputAction.search,
+                        validator: viewModel.validateTerm,
+                        onFieldSubmitted: (_) => _submit(viewModel),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton.icon(
+                        onPressed: () => _submit(viewModel),
+                        icon: const Icon(Icons.search),
+                        label: const Text('Buscar'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _termController,
-                    decoration: const InputDecoration(
-                      labelText: 'Termo de busca',
-                      helperText:
-                          'A API está em inglês. Ex.: chicken, beef, pasta',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.search),
-                    ),
-                    textInputAction: TextInputAction.search,
-                    validator: viewModel.validateTerm,
-                    onFieldSubmitted: (_) => _submit(viewModel),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: () => _submit(viewModel),
-                    icon: const Icon(Icons.search),
-                    label: const Text('Buscar'),
-                  ),
-                ],
+                ),
               ),
             ),
           ],

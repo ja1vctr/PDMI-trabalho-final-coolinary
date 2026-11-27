@@ -1,24 +1,40 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'views/home_view.dart';
+import 'config/supabase_config.dart';
+import 'models/auth_service.dart';
+import 'views/auth_gate.dart';
 
-void main() {
-  runApp(const ReceitasApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SupabaseConfig.validate();
+
+  await Supabase.initialize(
+    url: SupabaseConfig.url,
+    publishableKey: SupabaseConfig.publishableKey,
+  );
+
+  final auth = AuthService();
+  await auth.aplicarManterConectado();
+
+  runApp(ReceitasApp(auth: auth));
 }
 
 class ReceitasApp extends StatelessWidget {
-  const ReceitasApp({super.key});
+  const ReceitasApp({super.key, required this.auth});
+
+  final AuthService auth;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Receitas',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.orange,
-        useMaterial3: true,
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    title: 'Coolinary',
+    theme: ThemeData(
+      colorSchemeSeed: const Color(0xFFf57c00),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(),
       ),
-      home: const HomeView(),
-    );
-  }
+    ),
+    home: AuthGate(auth: auth),
+  );
 }
