@@ -36,6 +36,16 @@ class CategoriesView extends StatelessWidget {
                     floating: false,
                     snap: false,
                   ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: _CategorySearchField(
+                        showClear: viewModel.hasCategoryFilter,
+                        onChanged: viewModel.filterCategories,
+                        onClear: viewModel.clearCategoryFilter,
+                      ),
+                    ),
+                  ),
                   switch (viewModel.state) {
                     ViewState.loading => const SliverFillRemaining(
                       child: LoadingStateWidget(),
@@ -53,96 +63,166 @@ class CategoriesView extends StatelessWidget {
                         foregroundColor: Colors.white,
                       ),
                     ),
-                    ViewState.success => SliverPadding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 16,
-                      ),
-                      sliver: SliverList.separated(
-                        itemCount: viewModel.categories.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final category = viewModel.categories[index];
-                          return Card(
-                            margin: EdgeInsets.zero,
-                            elevation: 2,
-                            clipBehavior: Clip.antiAlias,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: InkWell(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => MealsView(
-                                    query: MealsQuery(
-                                      type: MealsQueryType.category,
-                                      value: category.name,
-                                    ),
-                                  ),
-                                ),
+                    ViewState.success =>
+                      viewModel.categories.isEmpty
+                          ? SliverFillRemaining(
+                              child: EmptyStateWidget(
+                                message:
+                                    'Nenhuma categoria encontrada para "${viewModel.categoryFilter}".',
+                                foregroundColor: Colors.white,
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Row(
-                                  children: [
-                                    NetworkThumb(
-                                      url: category.thumbUrl,
-                                      size: 72,
+                            )
+                          : SliverPadding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 16,
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: viewModel.categories.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, index) {
+                                  final category = viewModel.categories[index];
+                                  return Card(
+                                    margin: EdgeInsets.zero,
+                                    elevation: 2,
+                                    clipBehavior: Clip.antiAlias,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
-                                    const SizedBox(width: 16),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            category.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                    child: InkWell(
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => MealsView(
+                                            initialQuery: MealsQuery(
+                                              type: MealsQueryType.category,
+                                              value: category.name,
+                                            ),
                                           ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            category.description,
-                                            maxLines: 3,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurfaceVariant,
-                                                  height: 1.35,
-                                                ),
-                                          ),
-                                        ],
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Row(
+                                          children: [
+                                            NetworkThumb(
+                                              url: category.thumbUrl,
+                                              size: 72,
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    category.name,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .titleMedium
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(height: 6),
+                                                  Text(
+                                                    category.description,
+                                                    maxLines: 3,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .bodyMedium
+                                                        ?.copyWith(
+                                                          color: Theme.of(context)
+                                                              .colorScheme
+                                                              .onSurfaceVariant,
+                                                          height: 1.35,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            // Icon(
+                                            //   Icons.chevron_right,
+                                            //   color: Theme.of(context)
+                                            //       .colorScheme
+                                            //       .onSurfaceVariant,
+                                            // ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    // Icon(
-                                    //   Icons.chevron_right,
-                                    //   color: Theme.of(context)
-                                    //       .colorScheme
-                                    //       .onSurfaceVariant,
-                                    // ),
-                                  ],
-                                ),
+                                  );
+                                },
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    ),
                   },
                 ],
               );
             },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategorySearchField extends StatefulWidget {
+  final bool showClear;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  const _CategorySearchField({
+    required this.showClear,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  @override
+  State<_CategorySearchField> createState() => _CategorySearchFieldState();
+}
+
+class _CategorySearchFieldState extends State<_CategorySearchField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onClear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: TextField(
+          controller: _controller,
+          decoration: InputDecoration(
+            labelText: 'Filtrar categorias',
+            hintText: 'Ex.: Dessert',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: widget.showClear
+                ? IconButton(
+                    onPressed: _clear,
+                    tooltip: 'Limpar filtro',
+                    icon: const Icon(Icons.close),
+                  )
+                : null,
+            border: const OutlineInputBorder(),
+          ),
+          textInputAction: TextInputAction.search,
+          onChanged: widget.onChanged,
         ),
       ),
     );

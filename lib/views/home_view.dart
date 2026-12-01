@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'categories_view.dart';
 import 'community_recipes_view.dart';
-import 'search_view.dart';
+import 'meals_view.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -235,7 +235,7 @@ class HomeView extends StatelessWidget {
                                     onTap: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => const SearchView(),
+                                        builder: (_) => const MealsView(),
                                       ),
                                     ),
                                   ),

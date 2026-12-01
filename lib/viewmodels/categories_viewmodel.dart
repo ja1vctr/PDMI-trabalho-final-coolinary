@@ -8,15 +8,37 @@ class CategoriesViewModel extends ChangeNotifier {
   final MealRepository _repository;
 
   CategoriesViewModel({MealRepository? repository})
-      : _repository = repository ?? MealRepository();
+    : _repository = repository ?? MealRepository();
 
   ViewState _state = ViewState.loading;
   List<MealCategory> _categories = [];
   String _errorMessage = '';
+  String _categoryFilter = '';
 
   ViewState get state => _state;
-  List<MealCategory> get categories => _categories;
   String get errorMessage => _errorMessage;
+  String get categoryFilter => _categoryFilter;
+  bool get hasCategoryFilter => _categoryFilter.isNotEmpty;
+
+  List<MealCategory> get categories {
+    if (_categoryFilter.isEmpty) return _categories;
+
+    final filter = _categoryFilter.toLowerCase();
+    return _categories
+        .where((category) => category.name.toLowerCase().contains(filter))
+        .toList();
+  }
+
+  void filterCategories(String value) {
+    _categoryFilter = value.trim();
+    notifyListeners();
+  }
+
+  void clearCategoryFilter() {
+    if (_categoryFilter.isEmpty) return;
+    _categoryFilter = '';
+    notifyListeners();
+  }
 
   Future<void> loadCategories() async {
     _state = ViewState.loading;

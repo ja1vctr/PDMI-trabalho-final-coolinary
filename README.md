@@ -8,7 +8,7 @@ Aplicativo Flutter de receitas com consumo da API pública TheMealDB, autentica�
 
 ## Funcionalidades
 
-- Categorias, busca e detalhes de receitas da TheMealDB.
+- Filtro integrado na lista de categorias e busca de receitas por nome, ingrediente ou categoria diretamente na tela de resultados da TheMealDB.
 - Login com conta Google e logout pelo Supabase.
 - Cadastro, listagem, edição e exclusão de receitas comunitárias.
 - Filtro por categoria aplicado diretamente na consulta ao Supabase com `ilike`.
