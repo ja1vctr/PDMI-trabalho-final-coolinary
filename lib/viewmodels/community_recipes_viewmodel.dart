@@ -16,11 +16,25 @@ class CommunityRecipesViewModel extends ChangeNotifier {
   List<CommunityRecipe> _recipes = [];
   String _errorMessage = '';
   bool _deleting = false;
+  String _categoryFilter = '';
 
   ViewState get state => _state;
   List<CommunityRecipe> get recipes => _recipes;
   String get errorMessage => _errorMessage;
   bool get deleting => _deleting;
+  String get categoryFilter => _categoryFilter;
+  bool get hasCategoryFilter => _categoryFilter.isNotEmpty;
+
+  Future<void> applyCategoryFilter(String category) async {
+    _categoryFilter = category.trim();
+    await loadRecipes();
+  }
+
+  Future<void> clearCategoryFilter() async {
+    if (_categoryFilter.isEmpty) return;
+    _categoryFilter = '';
+    await loadRecipes();
+  }
 
   Future<void> loadRecipes() async {
     _state = ViewState.loading;
@@ -28,7 +42,7 @@ class CommunityRecipesViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _recipes = await _repository.getRecipes();
+      _recipes = await _repository.getRecipes(category: _categoryFilter);
       _state = _recipes.isEmpty ? ViewState.empty : ViewState.success;
     } on PostgrestException catch (e) {
       debugPrint('Erro do Supabase ao carregar receitas: ${e.message}');

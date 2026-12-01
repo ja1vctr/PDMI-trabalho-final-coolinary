@@ -9,11 +9,17 @@ class CommunityRecipeService {
   CommunityRecipeService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
 
-  Future<List<Map<String, dynamic>>> fetchRecipes() async {
-    final rows = await _client
+  Future<List<Map<String, dynamic>>> fetchRecipes({String? category}) async {
+    final query = _client
         .from(_table)
-        .select('id, name, category, ingredients, instructions, created_at')
-        .order('created_at', ascending: false);
+        .select('id, name, category, ingredients, instructions, created_at');
+
+    final normalizedCategory = category?.trim() ?? '';
+    final filteredQuery = normalizedCategory.isEmpty
+        ? query
+        : query.ilike('category', '%$normalizedCategory%');
+
+    final rows = await filteredQuery.order('created_at', ascending: false);
     return rows;
   }
 

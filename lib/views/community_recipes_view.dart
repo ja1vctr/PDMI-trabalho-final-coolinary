@@ -107,6 +107,17 @@ class CommunityRecipesView extends StatelessWidget {
                       floating: false,
                       snap: false,
                     ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: _CategoryFilter(
+                          key: ValueKey(viewModel.categoryFilter),
+                          category: viewModel.categoryFilter,
+                          onApply: viewModel.applyCategoryFilter,
+                          onClear: viewModel.clearCategoryFilter,
+                        ),
+                      ),
+                    ),
                     switch (viewModel.state) {
                       ViewState.loading => const SliverFillRemaining(
                         child: LoadingStateWidget(),
@@ -118,9 +129,11 @@ class CommunityRecipesView extends StatelessWidget {
                           foregroundColor: Colors.white,
                         ),
                       ),
-                      ViewState.empty => const SliverFillRemaining(
+                      ViewState.empty => SliverFillRemaining(
                         child: EmptyStateWidget(
-                          message: 'Nenhuma receita comunitaria cadastrada. Toque em "Nova receita" para começar.',
+                          message: viewModel.hasCategoryFilter
+                              ? 'Nenhuma receita encontrada para a categoria "${viewModel.categoryFilter}".'
+                              : 'Nenhuma receita comunitaria cadastrada. Toque em "Nova receita" para começar.',
                           foregroundColor: Colors.white,
                         ),
                       ),
@@ -153,6 +166,96 @@ class CommunityRecipesView extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CategoryFilter extends StatefulWidget {
+  final String category;
+  final ValueChanged<String> onApply;
+  final VoidCallback onClear;
+
+  const _CategoryFilter({
+    super.key,
+    required this.category,
+    required this.onApply,
+    required this.onClear,
+  });
+
+  @override
+  State<_CategoryFilter> createState() => _CategoryFilterState();
+}
+
+class _CategoryFilterState extends State<_CategoryFilter> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.category);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    FocusScope.of(context).unfocus();
+    widget.onApply(_controller.text);
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onClear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            TextField(
+              controller: _controller,
+              decoration: InputDecoration(
+                labelText: 'Filtrar por categoria',
+                hintText: 'Ex.: Sobremesas',
+                prefixIcon: const Icon(Icons.filter_list),
+                suffixIcon: IconButton(
+                  onPressed: _apply,
+                  tooltip: 'Aplicar filtro',
+                  icon: const Icon(Icons.search),
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _apply(),
+            ),
+            if (widget.category.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Filtro ativo: ${widget.category}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _clear,
+                    icon: const Icon(Icons.close),
+                    label: const Text('Limpar'),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

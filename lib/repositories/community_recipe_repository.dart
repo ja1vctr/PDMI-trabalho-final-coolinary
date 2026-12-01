@@ -8,8 +8,8 @@ class CommunityRecipeRepository {
   CommunityRecipeRepository({CommunityRecipeService? service})
     : _service = service ?? CommunityRecipeService();
 
-  Future<List<CommunityRecipe>> getRecipes() async {
-    final rows = await _service.fetchRecipes();
+  Future<List<CommunityRecipe>> getRecipes({String? category}) async {
+    final rows = await _service.fetchRecipes(category: category);
     return rows.map(CommunityRecipe.fromMap).toList();
   }
 
