@@ -10,7 +10,7 @@ class MealRepository {
   final MealApiService _service;
 
   MealRepository({MealApiService? service})
-      : _service = service ?? MealApiService();
+    : _service = service ?? MealApiService();
 
   Future<List<MealCategory>> getCategories() async {
     final json = await _service.fetchCategories();
@@ -27,7 +27,8 @@ class MealRepository {
       MealsQueryType.name => _service.searchByName(query.value),
       // A API usa "_" no lugar de espaço (ex.: chicken_breast).
       MealsQueryType.ingredient => _service.filterByIngredient(
-          query.value.trim().toLowerCase().replaceAll(' ', '_')),
+        query.value.trim().toLowerCase().replaceAll(' ', '_'),
+      ),
     };
 
     // Quando não encontra nada, a API devolve {"meals": null}.
