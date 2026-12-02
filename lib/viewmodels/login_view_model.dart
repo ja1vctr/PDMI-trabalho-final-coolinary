@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/auth_service.dart';
+import 'friendly_errors.dart';
 
 /// VIEWMODEL: guarda o estado da tela de login e as regras
 /// (validação, tratamento de erros). Não conhece widgets.
@@ -12,7 +14,7 @@ class LoginViewModel extends ChangeNotifier {
   bool manterConectado = true;
   String? mensagem;
   bool _descartado = false;
-  
+
   void alternarModo() {
     modoCadastro = !modoCadastro;
     _notificar();
@@ -22,6 +24,7 @@ class LoginViewModel extends ChangeNotifier {
     manterConectado = valor;
     _notificar();
   }
+
   /// Entra ou cadastra, conforme o modo atual.
   Future<void> enviar({
     required String nome,
@@ -30,26 +33,39 @@ class LoginViewModel extends ChangeNotifier {
   }) async {
     final nomeLimpo = nome.trim();
     final emailLimpo = email.trim();
-    if (emailLimpo.isEmpty ||
-    senha.length < 6 ||
-    (modoCadastro && nomeLimpo.isEmpty)) {
-      mensagem = 'Informe os dados. A senha deve ter pelo menos 6 caracteres.';
+    // Diz exatamente qual campo falta e como corrigir.
+    final problema = switch (true) {
+      _ when modoCadastro && nomeLimpo.isEmpty =>
+        'Informe seu nome para criar a conta.',
+      _ when emailLimpo.isEmpty => 'Informe seu e-mail.',
+      _ when !emailLimpo.contains('@') || !emailLimpo.contains('.') =>
+        'Esse e-mail parece incompleto. Confira o "@" e o final '
+            '(ex.: nome@gmail.com).',
+      _ when senha.length < 6 => 'A senha precisa ter pelo menos 6 caracteres.',
+      _ => null,
+    };
+    if (problema != null) {
+      mensagem = problema;
       _notificar();
-    return;
+      return;
     }
     await _executar(() async {
       await _auth.salvarManterConectado(manterConectado);
       if (modoCadastro) {
         final logado = await _auth.cadastrar(
-        nome: nomeLimpo, email: emailLimpo, senha: senha);
+          nome: nomeLimpo,
+          email: emailLimpo,
+          senha: senha,
+        );
         if (!logado) {
-          mensagem = 'Cadastro feito! Confirme o e-mail antes de entrar.';
+          mensagem = 'Conta criada! Enviamos um link para seu e-mail: confirme e depois entre.';
         }
       } else {
         await _auth.entrar(email: emailLimpo, senha: senha);
       }
     });
   }
+
   Future<void> entrarComGoogle() => _executar(() async {
     await _auth.salvarManterConectado(manterConectado);
     await _auth.entrarComGoogle();
@@ -61,7 +77,7 @@ class LoginViewModel extends ChangeNotifier {
     mensagem = null;
     return texto;
   }
-  
+
   /// Mostra o progresso, executa a ação e converte erros em mensagem.
   Future<void> _executar(Future<void> Function() acao) async {
     ocupado = true;
@@ -70,22 +86,26 @@ class LoginViewModel extends ChangeNotifier {
     try {
       await acao();
     } on AuthException catch (e) {
-      mensagem = e.message;
+      debugPrint('Erro de autenticação: ${e.message}');
+      mensagem = FriendlyErrors.auth(e);
     } catch (e) {
-      mensagem = 'Não foi possível concluir: $e';
+      debugPrint('Erro inesperado no login: $e');
+      mensagem = 'Não foi possível entrar agora. Verifique sua internet e tente de novo.';
     } finally {
       ocupado = false;
       _notificar();
     }
   }
+
   // Após o login a tela sai de cena e o ViewModel é descartado;
   // evita notificar um objeto que já foi descartado.
   void _notificar() {
-  if (!_descartado) notifyListeners();
+    if (!_descartado) notifyListeners();
   }
+
   @override
   void dispose() {
-  _descartado = true;
-  super.dispose();
+    _descartado = true;
+    super.dispose();
   }
 }

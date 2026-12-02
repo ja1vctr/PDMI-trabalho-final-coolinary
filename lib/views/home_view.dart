@@ -1,12 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'categories_view.dart';
-import 'community_recipes_view.dart';
-import 'meals_view.dart';
-
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/auth_service.dart';
+import '../viewmodels/home_preview_viewmodel.dart';
+import 'categories_view.dart';
+import 'community_recipes_view.dart';
+import 'meals_view.dart';
+import 'widgets/preview_nav_card.dart';
 
 /// Tela 1 - Início.
 class HomeView extends StatelessWidget {
@@ -26,10 +28,36 @@ class HomeView extends StatelessWidget {
     return nome.trim().split(' ').first;
   }
 
+  void _open(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => HomePreviewViewModel()..load(),
+      child: Builder(builder: _buildPage),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     final isCompact = MediaQuery.sizeOf(context).width < 480;
 
+    // Atalhos para quem usa teclado: Alt+1, Alt+2 e Alt+3 abrem as seções.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
+            _open(context, const CategoriesView()),
+        const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
+            _open(context, const MealsView()),
+        const SingleActivator(LogicalKeyboardKey.digit3, alt: true): () =>
+            _open(context, const CommunityRecipesView()),
+      },
+      child: Focus(autofocus: true, child: _scaffold(context, isCompact)),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, bool isCompact) {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -71,7 +99,7 @@ class HomeView extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -79,9 +107,11 @@ class HomeView extends StatelessWidget {
                                 usuario.email ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                // 12 é o mínimo legível; branco puro mantém
+                                // o contraste sobre a foto escurecida.
                                 style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 10,
+                                  color: Colors.white,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -123,38 +153,43 @@ class HomeView extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Center(
-                                  child: Container(
-                                    width: 112,
-                                    height: 112,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Colors.orange,
-                                          Colors.deepOrange,
+                                // Logo decorativo: o leitor de tela pula.
+                                ExcludeSemantics(
+                                  child: Center(
+                                    child: Container(
+                                      width: 112,
+                                      height: 112,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            Colors.orange,
+                                            Colors.deepOrange,
+                                          ],
+                                        ),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Colors.black38,
+                                            blurRadius: 20,
+                                            offset: Offset(0, 8),
+                                          ),
                                         ],
                                       ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Colors.black38,
-                                          blurRadius: 20,
-                                          offset: Offset(0, 8),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Icon(
-                                      Icons.restaurant_menu,
-                                      size: 56,
-                                      color: Colors.white,
+                                      child: const Icon(
+                                        Icons.restaurant_menu,
+                                        size: 56,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(height: 24),
                                 Text(
                                   'Descubra novos sabores.',
+                                  semanticsLabel:
+                                      'Coolinary. Descubra novos sabores.',
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context)
                                       .textTheme
@@ -184,90 +219,45 @@ class HomeView extends StatelessWidget {
                                       ),
                                 ),
                                 const SizedBox(height: 32),
-                                Card(
-                                  clipBehavior: Clip.antiAlias,
-                                  elevation: 4,
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 8,
-                                    ),
-                                    leading: const Icon(Icons.soup_kitchen),
-                                    title: const Text(
-                                      'Categorias',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
+                                // Fotos dos pratos aparecem dentro dos
+                                // botões ao passar o mouse / focar.
+                                Consumer<HomePreviewViewModel>(
+                                  builder: (context, previews, _) => Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      PreviewNavCard(
+                                        icon: Icons.soup_kitchen,
+                                        title: 'Categorias',
+                                        subtitle: 'Ver receitas por categoria',
+                                        images: previews.categoryImages,
+                                        onTap: () => _open(
+                                          context,
+                                          const CategoriesView(),
+                                        ),
                                       ),
-                                    ),
-                                    subtitle: const Text(
-                                      'Ver receitas por categoria',
-                                    ),
-                                    // trailing: const Icon(Icons.chevron_right),
-                                    // Navegação feita na View.
-                                    onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const CategoriesView(),
+                                      const SizedBox(height: 14),
+                                      PreviewNavCard(
+                                        icon: Icons.search,
+                                        title: 'Buscar receita',
+                                        subtitle:
+                                            'Buscar por nome ou ingrediente',
+                                        images: previews.searchImages,
+                                        onTap: () =>
+                                            _open(context, const MealsView()),
                                       ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Card(
-                                  clipBehavior: Clip.antiAlias,
-                                  elevation: 4,
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 8,
-                                    ),
-                                    leading: const Icon(Icons.search),
-                                    title: const Text(
-                                      'Buscar receita',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
+                                      const SizedBox(height: 14),
+                                      PreviewNavCard(
+                                        icon: Icons.people_alt_outlined,
+                                        title: 'Receitas da comunidade',
+                                        subtitle: 'Criar e editar receitas compartilhadas',
+                                        images: previews.communityImages,
+                                        onTap: () => _open(
+                                          context,
+                                          const CommunityRecipesView(),
+                                        ),
                                       ),
-                                    ),
-                                    subtitle: const Text(
-                                      'Buscar por nome ou ingrediente',
-                                    ),
-                                    // trailing: const Icon(Icons.chevron_right),
-                                    onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const MealsView(),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Card(
-                                  clipBehavior: Clip.antiAlias,
-                                  elevation: 4,
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 8,
-                                    ),
-                                    leading: const Icon(
-                                      Icons.people_alt_outlined,
-                                    ),
-                                    title: const Text(
-                                      'Receitas da comunidade',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    subtitle: const Text(
-                                      'Criar e editar receitas compartilhadas',
-                                    ),
-                                    onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const CommunityRecipesView(),
-                                      ),
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ],

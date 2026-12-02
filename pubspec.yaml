@@ -39,7 +39,8 @@ dependencies:
   supabase_flutter: ^2.18.3
   shared_preferences: ^2.5.6
   material_ui: ^1.11.1
-
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -65,6 +66,8 @@ flutter:
   assets:
     - assets/home_background.jpg
     - assets/listas_background.jpg
+    - assets/loading_family_cooking.gif
+    - assets/Logo Coolinary.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SafeArea responsiva com suporte opcional a uma imagem de fundo.
 class ResponsiveSafeArea extends StatelessWidget {

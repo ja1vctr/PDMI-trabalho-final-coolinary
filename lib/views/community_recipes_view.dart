@@ -1,12 +1,17 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/community_categories.dart';
 import '../models/community_recipe.dart';
 import '../viewmodels/community_recipes_viewmodel.dart';
 import '../viewmodels/view_state.dart';
 import 'community_recipe_form_view.dart';
+import 'theme/app_theme.dart';
+import 'widgets/read_aloud_button.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
+import 'widgets/windowsill_search_bar.dart';
 
 /// Lista colaborativa: todos os usuarios autenticados veem os mesmos dados.
 class CommunityRecipesView extends StatelessWidget {
@@ -49,8 +54,8 @@ class CommunityRecipesView extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Excluir receita?'),
         content: Text(
-          '"${recipe.name}" sera removida para todos os usuarios. '
-          'Essa acao nao pode ser desfeita.',
+          '"${recipe.name}" será removida para todos os usuários. '
+          'Se mudar de ideia, toque em "Desfazer" logo em seguida.',
         ),
         actions: [
           TextButton(
@@ -71,13 +76,32 @@ class CommunityRecipesView extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final error = await context.read<CommunityRecipesViewModel>().deleteRecipe(
-      recipe.id,
-    );
+    final viewModel = context.read<CommunityRecipesViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    final error = await viewModel.deleteRecipe(recipe.id);
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? 'Receita excluida com sucesso.')),
+    // Saída de emergência: a exclusão pode ser desfeita por alguns segundos.
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error ?? '"${recipe.name}" foi excluída.'),
+        duration: const Duration(seconds: 6),
+        action: error != null
+            ? null
+            : SnackBarAction(
+                label: 'Desfazer',
+                onPressed: () async {
+                  final restoreError = await viewModel.restoreRecipe(recipe);
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        restoreError ?? '"${recipe.name}" foi restaurada.',
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
     );
   }
 
@@ -87,82 +111,100 @@ class CommunityRecipesView extends StatelessWidget {
       create: (_) => CommunityRecipesViewModel()..loadRecipes(),
       child: Consumer<CommunityRecipesViewModel>(
         builder: (context, viewModel, _) {
-          return Scaffold(
-            body: ResponsiveSafeArea(
-              backgroundAsset: 'assets/listas_background.jpg',
-              child: RefreshIndicator(
-                onRefresh: viewModel.loadRecipes,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    const SliverAppBar(
-                      title: Text('Receitas da comunidade'),
-                      centerTitle: true,
-                      backgroundColor: Colors.transparent,
-                      surfaceTintColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      scrolledUnderElevation: 0,
-                      pinned: false,
-                      floating: false,
-                      snap: false,
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      sliver: SliverToBoxAdapter(
-                        child: _CategoryFilter(
-                          key: ValueKey(viewModel.categoryFilter),
-                          category: viewModel.categoryFilter,
-                          onApply: viewModel.applyCategoryFilter,
-                          onClear: viewModel.clearCategoryFilter,
-                        ),
-                      ),
-                    ),
-                    switch (viewModel.state) {
-                      ViewState.loading => const SliverFillRemaining(
-                        child: LoadingStateWidget(),
-                      ),
-                      ViewState.error => SliverFillRemaining(
-                        child: ErrorStateWidget(
-                          message: viewModel.errorMessage,
-                          onRetry: viewModel.loadRecipes,
+          // Atalho para quem já conhece o app: Alt+N cria uma receita.
+          return CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.keyN, alt: true): () =>
+                  _openForm(context),
+            },
+            child: Focus(
+              autofocus: true,
+              child: Scaffold(
+                body: ResponsiveSafeArea(
+                  backgroundAsset: 'assets/listas_background.jpg',
+                  child: RefreshIndicator(
+                    onRefresh: viewModel.loadRecipes,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        const SliverAppBar(
+                          title: Text('Receitas da comunidade'),
+                          centerTitle: true,
+                          backgroundColor: Colors.transparent,
+                          surfaceTintColor: Colors.transparent,
                           foregroundColor: Colors.white,
+                          elevation: 0,
+                          scrolledUnderElevation: 0,
+                          pinned: false,
+                          floating: false,
+                          snap: false,
                         ),
-                      ),
-                      ViewState.empty => SliverFillRemaining(
-                        child: EmptyStateWidget(
-                          message: viewModel.hasCategoryFilter
-                              ? 'Nenhuma receita encontrada para a categoria "${viewModel.categoryFilter}".'
-                              : 'Nenhuma receita comunitaria cadastrada. Toque em "Nova receita" para começar.',
-                          foregroundColor: Colors.white,
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                          sliver: SliverToBoxAdapter(
+                            child: _Toolbar(
+                              onNewRecipe: () => _openForm(context),
+                              filter: _CategoryFilter(
+                                category: viewModel.categoryFilter,
+                                onApply: viewModel.applyCategoryFilter,
+                                onClear: viewModel.clearCategoryFilter,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      ViewState.success => SliverPadding(
-                        padding: const EdgeInsets.all(16),
-                        sliver: SliverList.separated(
-                          itemCount: viewModel.recipes.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final recipe = viewModel.recipes[index];
-                            return _RecipeCard(
-                              recipe: recipe,
-                              deleting: viewModel.deleting,
-                              onEdit: () => _openForm(context, recipe),
-                              onDelete: () => _confirmDelete(context, recipe),
-                            );
-                          },
-                        ),
-                      ),
-                    },
-                  ],
+                        switch (viewModel.state) {
+                          ViewState.loading => const SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: LoadingStateWidget(
+                              message: 'Buscando as receitas da comunidade...',
+                            ),
+                          ),
+                          ViewState.error => SliverFillRemaining(
+                            child: ErrorStateWidget(
+                              message: viewModel.errorMessage,
+                              onRetry: viewModel.loadRecipes,
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                          ViewState.empty => SliverFillRemaining(
+                            child: EmptyStateWidget(
+                              message: viewModel.hasCategoryFilter
+                                  ? 'Nenhuma receita encontrada para a categoria "${viewModel.categoryFilter}".'
+                                  : 'Nenhuma receita comunitária cadastrada. Toque em "Nova receita", no topo, para começar.',
+                              foregroundColor: Colors.white,
+                            ),
+                          ),
+                          ViewState.success => SliverPadding(
+                            padding: const EdgeInsets.all(16),
+                            sliver: SliverList.separated(
+                              itemCount: viewModel.recipes.length + 1,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                if (index == 0) {
+                                  return ResultCount(
+                                    count: viewModel.recipes.length,
+                                    singular: 'receita',
+                                    plural: 'receitas',
+                                  );
+                                }
+                                final recipe = viewModel.recipes[index - 1];
+                                return _RecipeCard(
+                                  recipe: recipe,
+                                  deleting: viewModel.deleting,
+                                  onEdit: () => _openForm(context, recipe),
+                                  onDelete: () =>
+                                      _confirmDelete(context, recipe),
+                                );
+                              },
+                            ),
+                          ),
+                        },
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-            floatingActionButton: FloatingActionButton.extended(
-              onPressed: () => _openForm(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Nova receita'),
             ),
           );
         },
@@ -171,91 +213,112 @@ class CommunityRecipesView extends StatelessWidget {
   }
 }
 
-class _CategoryFilter extends StatefulWidget {
+/// Topo da lista: primeiro a ação principal ("Nova receita"), à esquerda,
+/// onde o olhar começa a leitura; depois o filtro.
+class _Toolbar extends StatelessWidget {
+  final VoidCallback onNewRecipe;
+  final Widget filter;
+
+  const _Toolbar({required this.onNewRecipe, required this.filter});
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Padding(
+      // Alinha a base do botão com a base do peitoril.
+      padding: const EdgeInsets.only(bottom: 6),
+      child: FilledButton.icon(
+        onPressed: onNewRecipe,
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 58)),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Nova receita'),
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 560) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              button,
+              const SizedBox(width: 16),
+              Expanded(child: filter),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 8),
+            Align(alignment: Alignment.centerLeft, child: button),
+            filter,
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Filtro por categoria: lista pré-definida, a mesma usada no cadastro.
+class _CategoryFilter extends StatelessWidget {
+  static const _all = '';
+
   final String category;
   final ValueChanged<String> onApply;
   final VoidCallback onClear;
 
   const _CategoryFilter({
-    super.key,
     required this.category,
     required this.onApply,
     required this.onClear,
   });
 
   @override
-  State<_CategoryFilter> createState() => _CategoryFilterState();
-}
-
-class _CategoryFilterState extends State<_CategoryFilter> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.category);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _apply() {
-    FocusScope.of(context).unfocus();
-    widget.onApply(_controller.text);
-  }
-
-  void _clear() {
-    _controller.clear();
-    widget.onClear();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            TextField(
-              controller: _controller,
-              decoration: InputDecoration(
+    final options = CommunityCategories.optionsIncluding(category);
+
+    return WindowsillSearchBar(
+      child: Row(
+        children: [
+          Expanded(
+            child: DropdownButtonFormField<String>(
+              // Recria o menu quando o filtro muda por fora (ex.: limpar).
+              key: ValueKey(category),
+              initialValue: category,
+              isExpanded: true,
+              borderRadius: BorderRadius.circular(AppRadii.field),
+              dropdownColor: Colors.white,
+              menuMaxHeight: 360,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
+              decoration: const InputDecoration(
                 labelText: 'Filtrar por categoria',
-                hintText: 'Ex.: Sobremesas',
-                prefixIcon: const Icon(Icons.filter_list),
-                suffixIcon: IconButton(
-                  onPressed: _apply,
-                  tooltip: 'Aplicar filtro',
-                  icon: const Icon(Icons.search),
+                prefixIcon: Icon(Icons.filter_list),
+              ),
+              items: [
+                const DropdownMenuItem(
+                  value: _all,
+                  child: Text('Todas as categorias'),
                 ),
-                border: const OutlineInputBorder(),
-              ),
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _apply(),
+                for (final option in options)
+                  DropdownMenuItem(value: option, child: Text(option)),
+              ],
+              onChanged: (value) {
+                if (value == null || value == _all) {
+                  onClear();
+                } else {
+                  onApply(value);
+                }
+              },
             ),
-            if (widget.category.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Filtro ativo: ${widget.category}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _clear,
-                    icon: const Icon(Icons.close),
-                    label: const Text('Limpar'),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
+          ),
+          // Saída rápida do filtro ativo.
+          if (category.isNotEmpty)
+            IconButton(
+              onPressed: onClear,
+              tooltip: 'Limpar filtro',
+              icon: const Icon(Icons.close),
+            ),
+        ],
       ),
     );
   }
@@ -283,31 +346,50 @@ class _RecipeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ExpansionTile(
-        leading: const CircleAvatar(child: Icon(Icons.restaurant_menu)),
+        leading: const ExcludeSemantics(
+          child: CircleAvatar(child: Icon(Icons.restaurant_menu)),
+        ),
         title: Text(
           recipe.name,
           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text(recipe.category),
+        subtitle: Text('Categoria: ${recipe.category}'),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Ingredientes',
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                ReadAloudButton(
+                  textBuilder: () => [
+                    recipe.name,
+                    'Categoria: ${recipe.category}.',
+                    'Ingredientes:',
+                    recipe.ingredients,
+                    'Modo de preparo:',
+                    recipe.instructions,
+                  ].join('\n'),
+                ),
+                const SizedBox(height: 16),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Ingredientes',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(recipe.ingredients),
                 const SizedBox(height: 16),
-                Text(
-                  'Modo de preparo',
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Modo de preparo',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -323,7 +405,7 @@ class _RecipeCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     TextButton.icon(
-                      onPressed: onDelete,
+                      onPressed: deleting ? null : onDelete,
                       style: TextButton.styleFrom(
                         foregroundColor: Theme.of(context).colorScheme.error,
                       ),
