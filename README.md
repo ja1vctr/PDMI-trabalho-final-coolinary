@@ -15,6 +15,7 @@ Aplicativo Flutter de receitas com consumo da API pública TheMealDB, autentica�
 - Dados comunitários compartilhados entre todos os usuários autenticados.
 - Formulários com validação e estados de carregamento, sucesso, vazio e erro.
 - RLS no Supabase permitindo acesso ao CRUD somente para usuários autenticados.
+- Acessibilidade (ditado, leitura em voz alta, descrição de imagens), tradução das receitas, guia de ajuda e heurísticas de Nielsen: veja [README-UX.md](README-UX.md).
 
 ## Estrutura
 
