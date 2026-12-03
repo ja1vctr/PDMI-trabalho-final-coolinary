@@ -25,6 +25,39 @@ class _HelpGuideHostState extends State<HelpGuideHost> {
   late final OverlayEntry _entry = OverlayEntry(builder: _buildContent);
   bool _open = false;
 
+  // O marcador só aparece depois do primeiro quadro. Se ele existir antes
+  // do primeiro layout, o Flutter Web tenta ordená-lo no foco da página e
+  // dispara a asserção "RenderBox was not laid out" (didChangeViewFocus).
+  bool _ready = false;
+
+  // F1 é escutado direto no teclado: funciona em qualquer tela sem precisar
+  // de um Focus(autofocus) na raiz do app (que causava o mesmo erro).
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleKey);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _ready = true;
+      _entry.markNeedsBuild();
+    });
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleKey);
+    super.dispose();
+  }
+
+  bool _handleKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.f1) {
+      return false;
+    }
+    _show();
+    return true;
+  }
+
   @override
   void didUpdateWidget(covariant HelpGuideHost oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -47,22 +80,15 @@ class _HelpGuideHostState extends State<HelpGuideHost> {
   }
 
   Widget _buildContent(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.f1): _show},
-      child: Focus(
-        autofocus: true,
-        skipTraversal: true,
-        child: Stack(
-          children: [
-            widget.child,
-            if (!_open)
-              Align(
-                alignment: const Alignment(-1, 0.45),
-                child: _BookmarkTab(onTap: _show),
-              ),
-          ],
-        ),
-      ),
+    return Stack(
+      children: [
+        widget.child,
+        if (_ready && !_open)
+          Align(
+            alignment: const Alignment(-1, 0.45),
+            child: _BookmarkTab(onTap: _show),
+          ),
+      ],
     );
   }
 

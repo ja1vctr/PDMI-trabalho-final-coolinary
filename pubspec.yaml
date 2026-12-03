@@ -69,6 +69,15 @@ flutter:
     - assets/loading_family_cooking.gif
     - assets/Logo Coolinary.png
 
+  # Fontes da tela de entrada "Art Déco Brasil" (licença OFL, em assets/fonts).
+  fonts:
+    - family: PoiretOne
+      fonts:
+        - asset: assets/fonts/PoiretOne-Regular.ttf
+    - family: JosefinSans
+      fonts:
+        - asset: assets/fonts/JosefinSans-Variable.ttf
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
