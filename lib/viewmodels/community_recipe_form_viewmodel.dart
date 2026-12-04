@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/community_recipe.dart';
 import '../repositories/community_recipe_repository.dart';
+import 'friendly_errors.dart';
 
 /// Controla o cadastro e a edicao de uma receita comunitaria.
 class CommunityRecipeFormViewModel extends ChangeNotifier {
@@ -54,11 +55,11 @@ class CommunityRecipeFormViewModel extends ChangeNotifier {
       return true;
     } on PostgrestException catch (e) {
       debugPrint('Erro do Supabase ao salvar receita: ${e.message}');
-      _errorMessage = 'Não foi possível salvar: ${e.message}';
+      _errorMessage = FriendlyErrors.community(e, 'salvar a receita');
       return false;
     } catch (e) {
       debugPrint('Erro inesperado ao salvar receita: $e');
-      _errorMessage = 'Não foi possível salvar a receita. Tente novamente.';
+      _errorMessage = 'Não foi possível salvar a receita. Verifique sua internet e tente de novo; o que você escreveu continua aqui.';
       return false;
     } finally {
       _saving = false;

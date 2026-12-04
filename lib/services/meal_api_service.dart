@@ -24,14 +24,17 @@ class MealApiService {
     String endpoint, [
     Map<String, String>? params,
   ]) async {
-    final uri = Uri.parse('$_baseUrl/$endpoint').replace(queryParameters: params);
+    final uri = Uri.parse('$_baseUrl/$endpoint')
+        .replace(queryParameters: params);
 
-    final response =
-        await _client.get(uri).timeout(const Duration(seconds: 15));
+    final response = await _client
+        .get(uri)
+        .timeout(const Duration(seconds: 15));
 
     if (response.statusCode != 200) {
       throw MealApiException(
-          'A API respondeu com o código ${response.statusCode}.');
+        'A API respondeu com o código ${response.statusCode}.',
+      );
     }
 
     final decoded = jsonDecode(response.body);

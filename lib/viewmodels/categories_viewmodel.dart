@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/culinary_glossary.dart';
 import '../models/meal_category.dart';
 import '../repositories/meal_repository.dart';
+import 'friendly_errors.dart';
 import 'view_state.dart';
 
 class CategoriesViewModel extends ChangeNotifier {
@@ -23,11 +25,21 @@ class CategoriesViewModel extends ChangeNotifier {
   List<MealCategory> get categories {
     if (_categoryFilter.isEmpty) return _categories;
 
-    final filter = _categoryFilter.toLowerCase();
-    return _categories
-        .where((category) => category.name.toLowerCase().contains(filter))
-        .toList();
+    // Aceita o nome em inglês ou em português, com ou sem acento.
+    final filter = CulinaryGlossary.normalize(_categoryFilter);
+    return _categories.where((category) {
+      final english = CulinaryGlossary.normalize(category.name);
+      final portuguese = CulinaryGlossary.normalize(labelFor(category));
+      return english.contains(filter) || portuguese.contains(filter);
+    }).toList();
   }
+
+  String labelFor(MealCategory category) =>
+      CulinaryGlossary.categoryName(category.name);
+
+  String descriptionFor(MealCategory category) =>
+      CulinaryGlossary.categoryDescription(category.name) ??
+      category.description;
 
   void filterCategories(String value) {
     _categoryFilter = value.trim();
@@ -48,8 +60,7 @@ class CategoriesViewModel extends ChangeNotifier {
       _categories = await _repository.getCategories();
       _state = _categories.isEmpty ? ViewState.empty : ViewState.success;
     } catch (e) {
-      _errorMessage =
-          'Não foi possível carregar as categorias. Verifique sua conexão.';
+      _errorMessage = FriendlyErrors.connection('as categorias');
       _state = ViewState.error;
     }
     notifyListeners();

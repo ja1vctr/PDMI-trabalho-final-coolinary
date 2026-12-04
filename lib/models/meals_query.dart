@@ -9,8 +9,8 @@ class MealsQuery {
   const MealsQuery({required this.type, required this.value});
 
   String get title => switch (type) {
-        MealsQueryType.category => 'Categoria: $value',
-        MealsQueryType.name => 'Busca: $value',
-        MealsQueryType.ingredient => 'Ingrediente: $value',
-      };
+    MealsQueryType.category => 'Categoria: $value',
+    MealsQueryType.name => 'Busca: $value',
+    MealsQueryType.ingredient => 'Ingrediente: $value',
+  };
 }

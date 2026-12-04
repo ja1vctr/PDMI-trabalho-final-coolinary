@@ -6,6 +6,10 @@ import '../models/meals_query.dart';
 import '../viewmodels/categories_viewmodel.dart';
 import '../viewmodels/view_state.dart';
 import 'meals_view.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
+import 'widgets/dictation_button.dart';
+import 'widgets/deco/deco_search_panel.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
 
@@ -19,7 +23,6 @@ class CategoriesView extends StatelessWidget {
       create: (_) => CategoriesViewModel()..loadCategories(),
       child: Scaffold(
         body: ResponsiveSafeArea(
-          backgroundAsset: 'assets/listas_background.jpg',
           child: Consumer<CategoriesViewModel>(
             builder: (context, viewModel, _) {
               return CustomScrollView(
@@ -29,7 +32,6 @@ class CategoriesView extends StatelessWidget {
                     centerTitle: true,
                     backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
-                    foregroundColor: Colors.white,
                     elevation: 0,
                     scrolledUnderElevation: 0,
                     pinned: false,
@@ -37,7 +39,7 @@ class CategoriesView extends StatelessWidget {
                     snap: false,
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                     sliver: SliverToBoxAdapter(
                       child: _CategorySearchField(
                         showClear: viewModel.hasCategoryFilter,
@@ -48,7 +50,10 @@ class CategoriesView extends StatelessWidget {
                   ),
                   switch (viewModel.state) {
                     ViewState.loading => const SliverFillRemaining(
-                      child: LoadingStateWidget(),
+                      hasScrollBody: false,
+                      child: LoadingStateWidget(
+                        message: 'Separando as categorias...',
+                      ),
                     ),
                     ViewState.error => SliverFillRemaining(
                       child: ErrorStateWidget(
@@ -87,9 +92,6 @@ class CategoriesView extends StatelessWidget {
                                     margin: EdgeInsets.zero,
                                     elevation: 2,
                                     clipBehavior: Clip.antiAlias,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
                                     child: InkWell(
                                       onTap: () => Navigator.push(
                                         context,
@@ -109,6 +111,8 @@ class CategoriesView extends StatelessWidget {
                                             NetworkThumb(
                                               url: category.thumbUrl,
                                               size: 72,
+                                              semanticLabel:
+                                                  'Imagem ilustrativa da categoria ${viewModel.labelFor(category)}',
                                             ),
                                             const SizedBox(width: 16),
                                             Expanded(
@@ -117,18 +121,17 @@ class CategoriesView extends StatelessWidget {
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   Text(
-                                                    category.name,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .titleMedium
-                                                        ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
+                                                    viewModel.labelFor(
+                                                      category,
+                                                    ),
+                                                    style:
+                                                        DecoFonts.titleStyle(),
                                                   ),
                                                   const SizedBox(height: 6),
                                                   Text(
-                                                    category.description,
+                                                    viewModel.descriptionFor(
+                                                      category,
+                                                    ),
                                                     maxLines: 3,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -145,13 +148,10 @@ class CategoriesView extends StatelessWidget {
                                                 ],
                                               ),
                                             ),
-                                            const SizedBox(width: 12),
-                                            // Icon(
-                                            //   Icons.chevron_right,
-                                            //   color: Theme.of(context)
-                                            //       .colorScheme
-                                            //       .onSurfaceVariant,
-                                            // ),
+                                            const SizedBox(width: 8),
+                                            // Seta: sinaliza que o cartão
+                                            // abre as receitas (affordance).
+                                            const DecoChevron(),
                                           ],
                                         ),
                                       ),
@@ -202,28 +202,31 @@ class _CategorySearchFieldState extends State<_CategorySearchField> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: TextField(
-          controller: _controller,
-          decoration: InputDecoration(
-            labelText: 'Filtrar categorias',
-            hintText: 'Ex.: Dessert',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: widget.showClear
-                ? IconButton(
-                    onPressed: _clear,
-                    tooltip: 'Limpar filtro',
-                    icon: const Icon(Icons.close),
-                  )
-                : null,
-            border: const OutlineInputBorder(),
+    return DecoSearchPanel(
+      child: TextField(
+        controller: _controller,
+        decoration: InputDecoration(
+          labelText: 'Filtrar categorias',
+          hintText: 'Ex.: sobremesas, massas, frango',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.showClear)
+                IconButton(
+                  onPressed: _clear,
+                  tooltip: 'Limpar filtro',
+                  icon: const Icon(Icons.close),
+                ),
+              DictationButton(
+                controller: _controller,
+                onFinished: () => widget.onChanged(_controller.text),
+              ),
+            ],
           ),
-          textInputAction: TextInputAction.search,
-          onChanged: widget.onChanged,
         ),
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
       ),
     );
   }
