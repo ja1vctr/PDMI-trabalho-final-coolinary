@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/deco_brasil.dart';
 
 /// Chave do Navigator do app: o guia abre por cima de qualquer tela.
 final appNavigatorKey = GlobalKey<NavigatorState>();
@@ -50,8 +50,7 @@ class _HelpGuideHostState extends State<HelpGuideHost> {
   }
 
   bool _handleKey(KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.f1) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.f1) {
       return false;
     }
     _show();
@@ -114,7 +113,7 @@ class _BookmarkTabState extends State<_BookmarkTab> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Tooltip(
-      message: 'Guia do Coolinary (F1)',
+      message: 'Guia da Casa Cuia (F1)',
       preferBelow: false,
       child: Semantics(
         button: true,
@@ -126,9 +125,6 @@ class _BookmarkTabState extends State<_BookmarkTab> {
             onTap: widget.onTap,
             onHover: (value) => setState(() => _active = value),
             onFocusChange: (value) => setState(() => _active = value),
-            borderRadius: const BorderRadius.horizontal(
-              right: Radius.circular(14),
-            ),
             child: AnimatedContainer(
               duration: reduceMotion
                   ? Duration.zero
@@ -136,9 +132,11 @@ class _BookmarkTabState extends State<_BookmarkTab> {
               width: _active ? 44 : 34,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: _active ? 1 : 0.72),
-                borderRadius: const BorderRadius.horizontal(
-                  right: Radius.circular(14),
+                color: _active ? DecoColors.mata : DecoColors.mataEscura,
+                // Marcador de livro Art Déco: cantos retos e filete dourado.
+                border: Border.all(
+                  color: _active ? DecoColors.ouroClaro : DecoColors.ouro,
+                  width: _active ? 1.6 : 1,
                 ),
                 boxShadow: const [
                   BoxShadow(
@@ -152,7 +150,7 @@ class _BookmarkTabState extends State<_BookmarkTab> {
               padding: const EdgeInsets.only(right: 7),
               child: const Icon(
                 Icons.menu_book_rounded,
-                color: Colors.white,
+                color: DecoColors.ouroClaro,
                 size: 20,
               ),
             ),
@@ -173,8 +171,8 @@ class _Chapter {
 }
 
 const _chapters = [
-  _Chapter(Icons.waving_hand_outlined, 'Bem-vindo ao Coolinary', [
-    'Este livrinho mora no marcador laranja na borda esquerda da tela. '
+  _Chapter(Icons.waving_hand_outlined, 'Bem-vindo à Casa Cuia', [
+    'Este livrinho mora no marcador verde e dourado na borda esquerda da tela. '
         'Abra quando quiser, em qualquer tela.',
     'No teclado: F1 abre o guia, as setas para os lados viram as páginas '
         'e Esc fecha.',
@@ -196,7 +194,7 @@ const _chapters = [
   ]),
   _Chapter(Icons.soup_kitchen, 'Categorias', [
     'Veja os pratos agrupados: Carne, Frango, Sobremesas, Massas e outros.',
-    'Use o campo no peitoril da janelinha para filtrar a lista.',
+    'Use o campo de busca, na moldura dourada do topo, para filtrar a lista.',
     'Toque numa categoria para ver todas as receitas dela.',
   ]),
   _Chapter(Icons.people_alt_outlined, 'Receitas da comunidade', [
@@ -246,8 +244,9 @@ class HelpGuideDialog extends StatefulWidget {
 }
 
 class _HelpGuideDialogState extends State<HelpGuideDialog> {
-  static const _paper = Color(0xFFFFFBF2);
-  static const _cover = Color(0xFF7A3B0A);
+  // Capa verde-mata com filete dourado; folhas de papel creme.
+  static const _paper = DecoColors.papel;
+  static const _cover = DecoColors.mata;
 
   /// Primeira página visível (em telas largas, sempre par).
   int _page = 0;
@@ -298,7 +297,7 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: _cover,
-                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: DecoColors.ouro, width: 1.4),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black38,
@@ -309,8 +308,7 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                child: ClipRect(
                   child: ColoredBox(
                     color: _paper,
                     child: Column(
@@ -344,21 +342,21 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
   }
 
   Widget _header(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 4, 0),
       child: Row(
         children: [
-          const Icon(Icons.menu_book_rounded, color: AppColors.primary),
+          const Icon(Icons.menu_book_rounded, color: DecoColors.terracota),
           const SizedBox(width: 10),
           Expanded(
             child: Semantics(
               header: true,
               child: Text(
-                'Guia do Coolinary',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.onPrimaryContainer,
+                'GUIA DA CASA CUIA',
+                style: DecoFonts.labelStyle(
+                  size: 14,
+                  spacing: 2.4,
+                  color: DecoColors.terracota,
                 ),
               ),
             ),
@@ -378,7 +376,7 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
       // Página em branco no fim do livro (número ímpar de capítulos).
       return const ExcludeSemantics(
         child: Center(
-          child: Icon(Icons.restaurant, size: 48, color: Color(0x22B85600)),
+          child: Icon(Icons.restaurant, size: 48, color: Color(0x33A8833A)),
         ),
       );
     }
@@ -391,10 +389,28 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.primaryContainer,
-                child: Icon(chapter.icon, size: 20, color: AppColors.primary),
+              // Medalhão do capítulo: losango dourado, como nos ladrilhos.
+              ExcludeSemantics(
+                child: SizedBox.square(
+                  dimension: 38,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Transform.rotate(
+                        angle: 0.785398,
+                        child: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: DecoColors.creme,
+                            border: Border.all(color: DecoColors.ouroVelho),
+                          ),
+                        ),
+                      ),
+                      Icon(chapter.icon, size: 18, color: DecoColors.terracota),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -402,9 +418,14 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
                   header: true,
                   child: Text(
                     chapter.title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.onPrimaryContainer,
+                    style: const TextStyle(
+                      fontFamily: DecoFonts.display,
+                      fontSize: 26,
+                      height: 1.15,
+                      color: DecoColors.mata,
+                      shadows: [
+                        Shadow(color: DecoColors.mata, blurRadius: 0.4),
+                      ],
                     ),
                   ),
                 ),
@@ -422,9 +443,9 @@ class _HelpGuideDialogState extends State<HelpGuideDialog> {
                     child: Padding(
                       padding: EdgeInsets.only(top: 7, right: 10),
                       child: Icon(
-                        Icons.circle,
+                        Icons.square,
                         size: 7,
-                        color: AppColors.brand,
+                        color: DecoColors.ouroVelho,
                       ),
                     ),
                   ),
@@ -495,9 +516,9 @@ class _Spine extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 Color(0x00000000),
-                Color(0x1F7A3B0A),
-                Color(0x337A3B0A),
-                Color(0x1F7A3B0A),
+                Color(0x29A8833A),
+                Color(0x47A8833A),
+                Color(0x29A8833A),
                 Color(0x00000000),
               ],
             ),

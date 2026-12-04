@@ -6,9 +6,10 @@ import '../models/meals_query.dart';
 import '../viewmodels/categories_viewmodel.dart';
 import '../viewmodels/view_state.dart';
 import 'meals_view.dart';
-import 'theme/app_theme.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
 import 'widgets/dictation_button.dart';
-import 'widgets/windowsill_search_bar.dart';
+import 'widgets/deco/deco_search_panel.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
 
@@ -22,7 +23,6 @@ class CategoriesView extends StatelessWidget {
       create: (_) => CategoriesViewModel()..loadCategories(),
       child: Scaffold(
         body: ResponsiveSafeArea(
-          backgroundAsset: 'assets/listas_background.jpg',
           child: Consumer<CategoriesViewModel>(
             builder: (context, viewModel, _) {
               return CustomScrollView(
@@ -32,7 +32,6 @@ class CategoriesView extends StatelessWidget {
                     centerTitle: true,
                     backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
-                    foregroundColor: Colors.white,
                     elevation: 0,
                     scrolledUnderElevation: 0,
                     pinned: false,
@@ -125,13 +124,8 @@ class CategoriesView extends StatelessWidget {
                                                     viewModel.labelFor(
                                                       category,
                                                     ),
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .titleMedium
-                                                        ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
+                                                    style:
+                                                        DecoFonts.titleStyle(),
                                                   ),
                                                   const SizedBox(height: 6),
                                                   Text(
@@ -157,10 +151,7 @@ class CategoriesView extends StatelessWidget {
                                             const SizedBox(width: 8),
                                             // Seta: sinaliza que o cartão
                                             // abre as receitas (affordance).
-                                            const Icon(
-                                              Icons.chevron_right,
-                                              color: AppColors.primary,
-                                            ),
+                                            const DecoChevron(),
                                           ],
                                         ),
                                       ),
@@ -211,7 +202,7 @@ class _CategorySearchFieldState extends State<_CategorySearchField> {
 
   @override
   Widget build(BuildContext context) {
-    return WindowsillSearchBar(
+    return DecoSearchPanel(
       child: TextField(
         controller: _controller,
         decoration: InputDecoration(

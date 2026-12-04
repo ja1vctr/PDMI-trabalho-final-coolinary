@@ -74,9 +74,51 @@ class _AzulejoTileState extends State<AzulejoTile> {
   }
 }
 
+/// Azulejo pequeno com um ícone num medalhão central. Decorativo: quem
+/// usa o badge deve rotular a ação no próprio texto.
+class AzulejoBadge extends StatelessWidget {
+  const AzulejoBadge({super.key, required this.icon, this.size = 64});
+
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(border: Border.all(color: DecoColors.ouro)),
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _AzulejoPainter(null)),
+              ),
+            ),
+            Container(
+              width: size * 0.44,
+              height: size * 0.44,
+              decoration: BoxDecoration(
+                color: DecoColors.papel,
+                shape: BoxShape.circle,
+                border: Border.all(color: DecoColors.azulCobalto, width: 1.5),
+              ),
+              child: Icon(icon, size: size * 0.26, color: DecoColors.terracota),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _AzulejoPainter extends CustomPainter {
   _AzulejoPainter(this.motivo);
-  final AzulejoMotivo motivo;
+
+  /// Sem motivo, o centro fica livre (usado pelo [AzulejoBadge]).
+  final AzulejoMotivo? motivo;
 
   late double _s;
   Offset _p(double x, double y) => Offset(x * _s, y * _s);
@@ -112,6 +154,8 @@ class _AzulejoPainter extends CustomPainter {
         _filtro(canvas);
       case AzulejoMotivo.abacaxi:
         _abacaxi(canvas);
+      case null:
+        break;
     }
   }
 

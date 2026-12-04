@@ -8,10 +8,12 @@ import '../viewmodels/meals_viewmodel.dart';
 import '../viewmodels/view_state.dart';
 import 'meal_detail_view.dart';
 import 'theme/app_theme.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
 import 'widgets/dictation_button.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
-import 'widgets/windowsill_search_bar.dart';
+import 'widgets/deco/deco_search_panel.dart';
 
 /// Lista de receitas com o formulario de busca integrado.
 class MealsView extends StatelessWidget {
@@ -143,7 +145,7 @@ class _MealsViewContentState extends State<_MealsViewContent> {
       initialValue: _selectedCategory,
       isExpanded: true,
       borderRadius: BorderRadius.circular(AppRadii.field),
-      dropdownColor: Colors.white,
+      dropdownColor: DecoColors.papel,
       icon: const Icon(Icons.keyboard_arrow_down_rounded),
       decoration: InputDecoration(
         labelText: 'Categoria',
@@ -175,15 +177,21 @@ class _MealsViewContentState extends State<_MealsViewContent> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Encontre sua próxima receita',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+          Semantics(
+            header: true,
+            child: Text(
+              'Encontre sua próxima receita',
+              textAlign: TextAlign.center,
+              style: DecoFonts.titleStyle(
+                size: MediaQuery.sizeOf(context).width < 480 ? 26 : 30,
+                color: DecoColors.papel,
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _typeSelector(viewModel),
-          const SizedBox(height: 4),
-          WindowsillSearchBar(
+          const SizedBox(height: 16),
+          DecoSearchPanel(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -239,18 +247,21 @@ class _MealsViewContentState extends State<_MealsViewContent> {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
+      alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          'Recentes:',
-          style: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: Colors.white),
+          'RECENTES',
+          style: DecoFonts.labelStyle(
+            size: 12,
+            spacing: 2.4,
+            color: DecoColors.ouroClaro,
+          ),
         ),
         for (final search in viewModel.recentSearches)
           InputChip(
             avatar: Icon(_iconFor(search.type), size: 18),
             label: Text(viewModel.recentLabel(search)),
-            backgroundColor: Colors.white,
             tooltip: 'Buscar "${viewModel.recentLabel(search)}" de novo',
             onPressed: () => _repeat(viewModel, search),
             onDeleted: () => viewModel.removeRecent(search),
@@ -258,7 +269,7 @@ class _MealsViewContentState extends State<_MealsViewContent> {
           ),
         TextButton(
           onPressed: viewModel.clearRecent,
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          style: TextButton.styleFrom(foregroundColor: DecoColors.ouroClaro),
           child: const Text('Limpar'),
         ),
       ],
@@ -297,7 +308,6 @@ class _MealsViewContentState extends State<_MealsViewContent> {
             autofocus: true,
             child: Scaffold(
               body: ResponsiveSafeArea(
-                backgroundAsset: 'assets/listas_background.jpg',
                 child: CustomScrollView(
                   slivers: [
                     SliverAppBar(
@@ -308,7 +318,6 @@ class _MealsViewContentState extends State<_MealsViewContent> {
                       centerTitle: true,
                       backgroundColor: Colors.transparent,
                       surfaceTintColor: Colors.transparent,
-                      foregroundColor: Colors.white,
                       elevation: 0,
                       scrolledUnderElevation: 0,
                       pinned: false,
@@ -384,14 +393,9 @@ class _MealsViewContentState extends State<_MealsViewContent> {
                                     name,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: DecoFonts.titleStyle(size: 21),
                                   ),
-                                  trailing: const Icon(
-                                    Icons.chevron_right,
-                                    color: AppColors.primary,
-                                  ),
+                                  trailing: const DecoChevron(),
                                   onTap: () => Navigator.push(
                                     context,
                                     MaterialPageRoute(

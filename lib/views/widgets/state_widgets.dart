@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/deco_brasil.dart';
+import 'deco/deco_ornaments.dart';
+
 /// Estado "carregando": mãe e filha cozinhando juntas, para passar a ideia de
 /// culinária feita em família enquanto o conteúdo chega.
 class LoadingStateWidget extends StatelessWidget {
@@ -13,7 +16,6 @@ class LoadingStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     // Quem pede "reduzir movimento" no sistema vê uma ilustração parada.
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
@@ -23,36 +25,29 @@ class LoadingStateWidget extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 168,
-              height: 168,
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 18,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: ClipOval(
-                child: reduceMotion
-                    ? Icon(
-                        Icons.soup_kitchen,
-                        size: 72,
-                        color: theme.colorScheme.primary,
-                        semanticLabel: 'Ilustração de uma panela',
-                      )
-                    : Image.asset(
-                        'assets/loading_family_cooking.gif',
-                        fit: BoxFit.contain,
-                        semanticLabel:
-                            'Ilustração animada: uma mãe corta legumes '
-                            'enquanto a filha mexe a massa em uma tigela',
-                      ),
+            // A ilustração vira um quadro do museu.
+            SizedBox(
+              width: 176,
+              height: 176,
+              child: DecoPhotoFrame(
+                color: DecoColors.ouro,
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: reduceMotion
+                      ? const Icon(
+                          Icons.soup_kitchen,
+                          size: 72,
+                          color: DecoColors.terracota,
+                          semanticLabel: 'Ilustração de uma panela',
+                        )
+                      : Image.asset(
+                          'assets/loading_family_cooking.gif',
+                          fit: BoxFit.contain,
+                          semanticLabel:
+                              'Ilustração animada: uma mãe corta legumes '
+                              'enquanto a filha mexe a massa em uma tigela',
+                        ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -63,9 +58,10 @@ class LoadingStateWidget extends StatelessWidget {
                   horizontal: 18,
                   vertical: 10,
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
+                // Plaquinha de museu.
+                decoration: const ShapeDecoration(
+                  color: DecoColors.papel,
+                  shape: DecoNotchBorder(notch: 6, innerLine: false),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -74,7 +70,7 @@ class LoadingStateWidget extends StatelessWidget {
                       dimension: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: theme.colorScheme.primary,
+                        color: DecoColors.mata,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -82,8 +78,10 @@ class LoadingStateWidget extends StatelessWidget {
                       child: Text(
                         message,
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.onSurface,
+                        style: DecoFonts.labelStyle(
+                          size: 14,
+                          spacing: 0.6,
+                          color: DecoColors.mata,
                         ),
                       ),
                     ),
@@ -118,14 +116,7 @@ class ResultCount extends StatelessWidget {
     final found = count == 1 ? 'encontrada' : 'encontradas';
     return Semantics(
       liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 4),
-        child: Text(
-          '$count $noun $found',
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-      ),
+      child: DecoSectionTitle('$count $noun $found', size: 11.5),
     );
   }
 }
@@ -133,6 +124,9 @@ class ResultCount extends StatelessWidget {
 /// Estado "vazio".
 class EmptyStateWidget extends StatelessWidget {
   final String message;
+
+  /// Mantido por compatibilidade: o tema Art Déco usa sempre ouro e creme
+  /// sobre o fundo escuro do museu.
   final Color? foregroundColor;
 
   const EmptyStateWidget({
@@ -153,13 +147,25 @@ class EmptyStateWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: Icon(Icons.search_off, size: 64, color: foregroundColor),
+                child: Icon(
+                  Icons.search_off,
+                  size: 56,
+                  color: DecoColors.ouroClaro,
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: foregroundColor),
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: DecoFonts.labelStyle(
+                    size: 16,
+                    weight: 500,
+                    spacing: 0.4,
+                    color: DecoColors.papel,
+                  ).copyWith(height: 1.5),
+                ),
               ),
             ],
           ),
@@ -173,6 +179,8 @@ class EmptyStateWidget extends StatelessWidget {
 class ErrorStateWidget extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
+
+  /// Mantido por compatibilidade (veja [EmptyStateWidget.foregroundColor]).
   final Color? foregroundColor;
 
   const ErrorStateWidget({
@@ -193,20 +201,29 @@ class ErrorStateWidget extends StatelessWidget {
             ExcludeSemantics(
               child: Icon(
                 Icons.error_outline,
-                size: 64,
-                color: Theme.of(context).colorScheme.error,
+                size: 56,
+                // Coral claro: legível sobre o verde escuro do fundo.
+                color: Color(0xFFF2A38F),
               ),
             ),
             const SizedBox(height: 12),
             Semantics(
               liveRegion: true,
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: foregroundColor),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: DecoFonts.labelStyle(
+                    size: 16,
+                    weight: 500,
+                    spacing: 0.4,
+                    color: DecoColors.papel,
+                  ).copyWith(height: 1.5),
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
@@ -219,7 +236,7 @@ class ErrorStateWidget extends StatelessWidget {
   }
 }
 
-/// Miniatura circular de imagem da internet, com ícone caso a imagem falhe.
+/// Miniatura emoldurada (quadro de museu) de imagem da internet, com ícone caso a imagem falhe.
 ///
 /// [semanticLabel] é a descrição lida por leitores de tela. Sem ela, a imagem
 /// é tratada como decorativa e ignorada.
@@ -241,17 +258,20 @@ class NetworkThumb extends StatelessWidget {
       image: semanticLabel != null,
       label: semanticLabel,
       excludeSemantics: true,
-      child: ClipOval(
-        child: SizedBox(
-          width: size,
-          height: size,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: DecoPhotoFrame(
           child: url.isEmpty
-              ? const Icon(Icons.restaurant)
+              ? const Icon(Icons.restaurant, color: DecoColors.terracota)
               : Image.network(
                   url,
                   fit: BoxFit.cover,
+                  // Decodifica no tamanho da miniatura (menos memória).
+                  cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                      .round(),
                   errorBuilder: (context, error, stackTrace) =>
-                      const Icon(Icons.restaurant),
+                      const Icon(Icons.restaurant, color: DecoColors.terracota),
                 ),
         ),
       ),

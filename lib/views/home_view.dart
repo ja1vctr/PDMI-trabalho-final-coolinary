@@ -1,14 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/auth_service.dart';
-import '../viewmodels/home_preview_viewmodel.dart';
 import 'categories_view.dart';
 import 'community_recipes_view.dart';
 import 'meals_view.dart';
-import 'widgets/preview_nav_card.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
+import 'widgets/deco/ladrilho_nav_button.dart';
+import 'widgets/deco/museu_holografico.dart';
 
 /// Tela 1 - Início.
 class HomeView extends StatelessWidget {
@@ -34,13 +35,6 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => HomePreviewViewModel()..load(),
-      child: Builder(builder: _buildPage),
-    );
-  }
-
-  Widget _buildPage(BuildContext context) {
     final isCompact = MediaQuery.sizeOf(context).width < 480;
 
     // Atalhos para quem usa teclado: Alt+1, Alt+2 e Alt+3 abrem as seções.
@@ -58,221 +52,219 @@ class HomeView extends StatelessWidget {
   }
 
   Widget _scaffold(BuildContext context, bool isCompact) {
+    final saudacao = DecoFonts.labelStyle(
+      size: 13,
+      spacing: 1.2,
+      color: DecoColors.papel,
+    );
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/home_background.jpg'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(Colors.black54, BlendMode.darken),
-          ),
-        ),
-        child: SafeArea(
-          child: CustomScrollView(
-            slivers: [
-              SliverAppBar(
-                title: const Text('Receitas'),
-                centerTitle: true,
-                backgroundColor: Colors.transparent,
-                surfaceTintColor: Colors.transparent,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                pinned: false,
-                floating: false,
-                snap: false,
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: isCompact ? 110 : 180,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'Olá, $_primeiroNome!',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                usuario.email ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                // 12 é o mínimo legível; branco puro mantém
-                                // o contraste sobre a foto escurecida.
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (isCompact)
-                          IconButton(
-                            onPressed: auth.sair,
-                            tooltip: 'Sair da conta',
-                            icon: const Icon(Icons.logout),
-                          )
-                        else
-                          TextButton.icon(
-                            onPressed: auth.sair,
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white,
-                            ),
-                            icon: const Icon(Icons.logout),
-                            label: const Text('Sair da conta'),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SliverLayoutBuilder(
-                builder: (context, constraints) {
-                  return SliverToBoxAdapter(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.remainingPaintExtent,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 520),
+      backgroundColor: DecoColors.mataEscura,
+      body: Stack(
+        children: [
+          // Museu holográfico: obras brasileiras passando ao fundo.
+          const Positioned.fill(child: MuseuHolografico(contentWidth: 560)),
+          SafeArea(
+            child: CustomScrollView(
+              slivers: [
+                SliverAppBar(
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  foregroundColor: DecoColors.ouroClaro,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: isCompact ? 130 : 220,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                // Logo decorativo: o leitor de tela pula.
-                                ExcludeSemantics(
-                                  child: Center(
-                                    child: Container(
-                                      width: 112,
-                                      height: 112,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Colors.orange,
-                                            Colors.deepOrange,
-                                          ],
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: Colors.black38,
-                                            blurRadius: 20,
-                                            offset: Offset(0, 8),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(
-                                        Icons.restaurant_menu,
-                                        size: 56,
-                                        color: Colors.white,
-                                      ),
-                                    ),
+                                Text(
+                                  'Olá, $_primeiroNome!',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: saudacao.copyWith(
+                                    color: DecoColors.ouroClaro,
+                                    fontSize: 14,
                                   ),
                                 ),
-                                const SizedBox(height: 24),
                                 Text(
-                                  'Descubra novos sabores.',
-                                  semanticsLabel:
-                                      'Coolinary. Descubra novos sabores.',
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        height: 1.2,
-                                        shadows: const [
-                                          Shadow(
-                                            color: Colors.black54,
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'Explore receitas incríveis e transforme cada refeição em um momento especial.',
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.5,
-                                      ),
-                                ),
-                                const SizedBox(height: 32),
-                                // Fotos dos pratos aparecem dentro dos
-                                // botões ao passar o mouse / focar.
-                                Consumer<HomePreviewViewModel>(
-                                  builder: (context, previews, _) => Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      PreviewNavCard(
-                                        icon: Icons.soup_kitchen,
-                                        title: 'Categorias',
-                                        subtitle: 'Ver receitas por categoria',
-                                        images: previews.categoryImages,
-                                        onTap: () => _open(
-                                          context,
-                                          const CategoriesView(),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 14),
-                                      PreviewNavCard(
-                                        icon: Icons.search,
-                                        title: 'Buscar receita',
-                                        subtitle:
-                                            'Buscar por nome ou ingrediente',
-                                        images: previews.searchImages,
-                                        onTap: () =>
-                                            _open(context, const MealsView()),
-                                      ),
-                                      const SizedBox(height: 14),
-                                      PreviewNavCard(
-                                        icon: Icons.people_alt_outlined,
-                                        title: 'Receitas da comunidade',
-                                        subtitle: 'Criar e editar receitas compartilhadas',
-                                        images: previews.communityImages,
-                                        onTap: () => _open(
-                                          context,
-                                          const CommunityRecipesView(),
-                                        ),
-                                      ),
-                                    ],
+                                  usuario.email ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: saudacao.copyWith(
+                                    fontSize: 12,
+                                    letterSpacing: 0.3,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
+                          if (isCompact)
+                            IconButton(
+                              onPressed: auth.sair,
+                              tooltip: 'Sair da conta',
+                              icon: const Icon(Icons.logout),
+                            )
+                          else
+                            Padding(
+                              padding: const EdgeInsets.only(left: 12),
+                              child: OutlinedButton.icon(
+                                onPressed: auth.sair,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: DecoColors.ouroClaro,
+                                  backgroundColor: DecoColors.mataEscura
+                                      .withValues(alpha: 0.6),
+                                  side: const BorderSide(
+                                    color: DecoColors.ouro,
+                                  ),
+                                  shape: const RoundedRectangleBorder(),
+                                  textStyle: DecoFonts.labelStyle(
+                                    size: 12,
+                                    spacing: 2,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.logout, size: 18),
+                                label: const Text('SAIR DA CONTA'),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                  );
-                },
-              ),
-            ],
+                  ],
+                ),
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    return SliverToBoxAdapter(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.remainingPaintExtent,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            isCompact ? 16 : 24,
+                            0,
+                            isCompact ? 16 : 24,
+                            32,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 520),
+                              child: _conteudo(context, isCompact),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _conteudo(BuildContext context, bool isCompact) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: DecoEmblem(width: isCompact ? 170 : 210)),
+        const SizedBox(height: 14),
+        Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: DecoLogotype(
+              size: isCompact ? 38 : 48,
+              color: DecoColors.ouroClaro,
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 14),
+        // A Column estica os filhos: sem o Center, a linha encolhida
+        // do divisor ficaria encostada à esquerda.
+        Center(
+          child: DiamondDivider(
+            label: 'MUSEU DOS SABORES DO BRASIL',
+            lineLength: isCompact ? 10 : 44,
+            style: DecoFonts.labelStyle(
+              size: isCompact ? 10 : 12,
+              spacing: isCompact ? 1.4 : 3,
+              color: DecoColors.ouroClaro,
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          'Descubra novos sabores.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: DecoFonts.display,
+            fontSize: isCompact ? 28 : 34,
+            height: 1.15,
+            color: DecoColors.papel,
+            shadows: const [Shadow(color: Colors.black87, blurRadius: 12)],
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Explore receitas incríveis e transforme cada refeição '
+          'em um momento especial.',
+          textAlign: TextAlign.center,
+          style: DecoFonts.labelStyle(
+            size: 15,
+            weight: 400,
+            spacing: 0.3,
+            color: DecoColors.creme,
+          ).copyWith(height: 1.5),
+        ),
+        const SizedBox(height: 30),
+        LadrilhoNavButton(
+          icon: Icons.soup_kitchen,
+          title: 'Categorias',
+          subtitle: 'Ver receitas por categoria',
+          shortcut: 'Alt+1',
+          onTap: () => _open(context, const CategoriesView()),
+        ),
+        const SizedBox(height: 16),
+        LadrilhoNavButton(
+          icon: Icons.search,
+          title: 'Buscar receita',
+          subtitle: 'Buscar por nome ou ingrediente',
+          shortcut: 'Alt+2',
+          onTap: () => _open(context, const MealsView()),
+        ),
+        const SizedBox(height: 16),
+        LadrilhoNavButton(
+          icon: Icons.people_alt_outlined,
+          title: 'Receitas da comunidade',
+          subtitle: 'Criar e editar receitas compartilhadas',
+          shortcut: 'Alt+3',
+          onTap: () => _open(context, const CommunityRecipesView()),
+        ),
+        const SizedBox(height: 26),
+        // A Column estica os filhos: sem o Center, a linha encolhida
+        // do divisor ficaria encostada à esquerda.
+        Center(
+          child: DiamondDivider(
+            label: 'DO BRASIL PARA A SUA MESA',
+            lineLength: isCompact ? 18 : 40,
+            style: DecoFonts.labelStyle(
+              size: 10.5,
+              spacing: isCompact ? 2.2 : 3,
+              color: DecoColors.ouro,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

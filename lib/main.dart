@@ -30,7 +30,7 @@ class ReceitasApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Coolinary',
+    title: 'Casa Cuia',
     // Português em textos padrão do Flutter (ex.: "Voltar") e nos leitores
     // de tela, que passam a pronunciar o conteúdo no idioma certo.
     locale: const Locale('pt', 'BR'),

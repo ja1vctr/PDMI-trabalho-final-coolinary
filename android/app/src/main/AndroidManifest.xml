@@ -3,7 +3,7 @@
     <!-- Ditado por voz nos campos de texto. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="app_receitas"
+        android:label="Casa Cuia"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

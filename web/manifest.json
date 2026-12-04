@@ -1,11 +1,11 @@
 {
-    "name": "app_receitas",
-    "short_name": "app_receitas",
+    "name": "Casa Cuia",
+    "short_name": "Casa Cuia",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#17221C",
+    "theme_color": "#223229",
+    "description": "Casa Cuia: receitas com sabor de casa, do Brasil para a sua mesa.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

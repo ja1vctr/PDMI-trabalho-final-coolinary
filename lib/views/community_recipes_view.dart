@@ -7,11 +7,12 @@ import '../models/community_recipe.dart';
 import '../viewmodels/community_recipes_viewmodel.dart';
 import '../viewmodels/view_state.dart';
 import 'community_recipe_form_view.dart';
-import 'theme/app_theme.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/azulejo_tile.dart';
 import 'widgets/read_aloud_button.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
-import 'widgets/windowsill_search_bar.dart';
+import 'widgets/deco/deco_search_panel.dart';
 
 /// Lista colaborativa: todos os usuarios autenticados veem os mesmos dados.
 class CommunityRecipesView extends StatelessWidget {
@@ -121,7 +122,6 @@ class CommunityRecipesView extends StatelessWidget {
               autofocus: true,
               child: Scaffold(
                 body: ResponsiveSafeArea(
-                  backgroundAsset: 'assets/listas_background.jpg',
                   child: RefreshIndicator(
                     onRefresh: viewModel.loadRecipes,
                     child: CustomScrollView(
@@ -132,7 +132,6 @@ class CommunityRecipesView extends StatelessWidget {
                           centerTitle: true,
                           backgroundColor: Colors.transparent,
                           surfaceTintColor: Colors.transparent,
-                          foregroundColor: Colors.white,
                           elevation: 0,
                           scrolledUnderElevation: 0,
                           pinned: false,
@@ -223,22 +222,18 @@ class _Toolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Padding(
-      // Alinha a base do botão com a base do peitoril.
-      padding: const EdgeInsets.only(bottom: 6),
-      child: FilledButton.icon(
-        onPressed: onNewRecipe,
-        style: FilledButton.styleFrom(minimumSize: const Size(0, 58)),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Nova receita'),
-      ),
+    final button = FilledButton.icon(
+      onPressed: onNewRecipe,
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+      icon: const Icon(Icons.add_rounded),
+      label: const Text('NOVA RECEITA'),
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 560) {
           return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               button,
               const SizedBox(width: 16),
@@ -250,7 +245,8 @@ class _Toolbar extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8),
-            Align(alignment: Alignment.centerLeft, child: button),
+            button,
+            const SizedBox(height: 14),
             filter,
           ],
         );
@@ -277,7 +273,7 @@ class _CategoryFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final options = CommunityCategories.optionsIncluding(category);
 
-    return WindowsillSearchBar(
+    return DecoSearchPanel(
       child: Row(
         children: [
           Expanded(
@@ -286,8 +282,7 @@ class _CategoryFilter extends StatelessWidget {
               key: ValueKey(category),
               initialValue: category,
               isExpanded: true,
-              borderRadius: BorderRadius.circular(AppRadii.field),
-              dropdownColor: Colors.white,
+              dropdownColor: DecoColors.papel,
               menuMaxHeight: 360,
               icon: const Icon(Icons.keyboard_arrow_down_rounded),
               decoration: const InputDecoration(
@@ -339,21 +334,17 @@ class _RecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ExpansionTile(
-        leading: const ExcludeSemantics(
-          child: CircleAvatar(child: Icon(Icons.restaurant_menu)),
+        tilePadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        leading: const AzulejoBadge(icon: Icons.restaurant_menu, size: 44),
+        title: Text(recipe.name, style: DecoFonts.titleStyle()),
+        subtitle: Text(
+          'Categoria: ${recipe.category}',
+          style: const TextStyle(color: DecoColors.tinta),
         ),
-        title: Text(
-          recipe.name,
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text('Categoria: ${recipe.category}'),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -374,26 +365,30 @@ class _RecipeCard extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    'Ingredientes',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    'INGREDIENTES',
+                    style: DecoFonts.labelStyle(
+                      size: 12.5,
+                      spacing: 2.2,
+                      color: DecoColors.terracota,
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(recipe.ingredients),
+                Text(recipe.ingredients, style: const TextStyle(height: 1.5)),
                 const SizedBox(height: 16),
                 Semantics(
                   header: true,
                   child: Text(
-                    'Modo de preparo',
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    'MODO DE PREPARO',
+                    style: DecoFonts.labelStyle(
+                      size: 12.5,
+                      spacing: 2.2,
+                      color: DecoColors.terracota,
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(recipe.instructions),
+                Text(recipe.instructions, style: const TextStyle(height: 1.5)),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,

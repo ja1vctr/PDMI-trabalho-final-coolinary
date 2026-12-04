@@ -1,6 +1,6 @@
-# Coolinary: UX/UI, acessibilidade e refinamento visual
+# Casa Cuia: UX/UI, acessibilidade e refinamento visual
 
-Este documento descreve a parte final do projeto: a experiência de uso, a acessibilidade e o acabamento visual do Coolinary. A estrutura original continua igual: MVVM, TheMealDB, login no Supabase e o CRUD comunitário. As melhorias foram feitas em cima dela, sem mudar as regras de autenticação nem o acesso aos dados.
+Este documento descreve a parte final do projeto: a experiência de uso, a acessibilidade e o acabamento visual da Casa Cuia (antes chamada Coolinary). A estrutura original continua igual: MVVM, TheMealDB, login no Supabase e o CRUD comunitário. As melhorias foram feitas em cima dela, sem mudar as regras de autenticação nem o acesso aos dados.
 
 Para configurar e executar o projeto, siga o [README principal](README.md).
 
@@ -8,9 +8,9 @@ Para configurar e executar o projeto, siga o [README principal](README.md).
 
 | Área | O que foi adicionado |
 | --- | --- |
-| Identidade visual | Paleta laranja com contraste AA, componentes arredondados, barras de busca em forma de "janela com vasos de temperos" |
-| Login | Fundo em gradiente amarelo-laranja que flutua devagar, card centralizado, botão de mostrar senha e status "Entrando..." |
-| Início | Botões com prévia de fotos dos pratos ao passar o mouse ou focar |
+| Identidade visual | "Art Déco Brasil" em todas as telas: verde-mata, ouro e terracota, cantos retos com degrau, filete dourado duplo, fontes Poiret One e Josefin Sans. O nome do app passou a ser **Casa Cuia** |
+| Login | Pôster "Art Déco Brasil": verde-mata e ouro, azulejos com cafezinho, filtro de barro e abacaxi, borda em ondas de Copacabana, botão de mostrar senha e status "Entrando..." |
+| Início | "Museu holográfico": obras brasileiras em molduras douradas aparecendo e sumindo ao fundo; botões em forma de ladrilho Art Déco, com cantos retos e azulejo |
 | Carregamento | Tela de espera com um GIF de mãe e filha cozinhando |
 | Acessibilidade | Descrição das imagens, ditado por voz, leitura da receita em voz alta, suporte a "reduzir movimento", idioma pt-BR |
 | Tradução | Receitas da TheMealDB traduzidas para o português, com opção "Ver original" |
@@ -71,11 +71,18 @@ Os atalhos usam teclas modificadoras (Ctrl/Alt) para não atrapalhar a digitaç�
 
 | Arquivo | Função |
 | --- | --- |
-| `lib/views/theme/app_theme.dart` | Paleta, raios e tema global |
-| `lib/views/widgets/floating_gradient_background.dart` | Gradiente animado do login |
+| `lib/views/theme/app_theme.dart` | Tema global Art Déco: campos, botões, cartões com borda em degrau (`DecoNotchBorder`), diálogos, menus, chips e avisos |
+| `lib/views/theme/deco_brasil.dart` | Cores e fontes da identidade Art Déco Brasil |
+| `lib/views/widgets/deco/deco_ornaments.dart` | Molduras, logotipo, leque de raios e fundos Art Déco |
+| `lib/views/widgets/deco/azulejo_tile.dart` | Azulejos pintados (login) e o azulejo dos botões do início |
+| `lib/views/widgets/deco/ladrilho_nav_button.dart` | Botões da tela inicial em forma de ladrilho |
+| `lib/views/widgets/deco/museu_holografico.dart` | Fundo do início: galeria de obras que se renovam |
+| `lib/views/widgets/deco/museu_acervo.dart` | Lista das obras do acervo (título da plaquinha e proporção) |
+| `assets/museu/` | 38 obras em WebP de até 640 px (8,6 MB → 1,4 MB) |
+| `assets/fonts/` | Poiret One e Josefin Sans (licença OFL) |
 | `lib/views/widgets/help_guide.dart` | Marcador e guia "livrinho" (heurística 10) |
-| `lib/views/widgets/windowsill_search_bar.dart` | Barra de busca em forma de janela com vasos de temperos |
-| `lib/views/widgets/preview_nav_card.dart` | Botões da tela inicial com prévia de fotos |
+| `lib/views/widgets/deco/deco_search_panel.dart` | Painel de busca/filtro com moldura Art Déco e foco bem visível |
+| `lib/views/widgets/responsive_safe_area.dart` | Museu ao fundo e coluna centralizada (máx. 760 px) em todas as telas internas |
 | `lib/views/widgets/dictation_button.dart` | Botão de ditado por voz |
 | `lib/views/widgets/read_aloud_button.dart` | Botão "Ouvir receita" |
 | `lib/services/voice_service.dart` | Serviços de ditado e de leitura em voz alta |
@@ -85,11 +92,20 @@ Os atalhos usam teclas modificadoras (Ctrl/Alt) para não atrapalhar a digitaç�
 | `lib/models/community_categories.dart` | Lista fixa de categorias da comunidade |
 | `lib/models/recent_search.dart` | Modelo de uma busca recente |
 | `lib/viewmodels/friendly_errors.dart` | Tradução de erros técnicos em mensagens amigáveis |
-| `lib/viewmodels/home_preview_viewmodel.dart` | Fotos de prévia dos botões da tela inicial |
 | `assets/loading_family_cooking.gif` | Animação da tela de carregamento |
 | `test/culinary_glossary_test.dart` | Testes do glossário e da tradução |
+| `test/home_layout_test.dart` | Garante que a tela inicial cabe em 360, 412 e 1920 px de largura |
 
 As telas existentes (`lib/views/*.dart`) e os ViewModels também foram ajustados para usar esses componentes. A lógica de autenticação e o acesso ao Supabase não mudaram.
+
+### O museu holográfico, sem pesar
+
+- As 38 imagens da curadoria foram reduzidas para no máximo 640 px e convertidas para WebP: de 8,6 MB para 1,4 MB.
+- Cada quadro decodifica a imagem só no tamanho em que aparece (`cacheWidth`).
+- Só um quadro troca por vez, a cada 2,6 s. A nova obra é carregada antes do fade, então nenhum quadro fica vazio.
+- No desktop, a coluna do meio fica sem quadros: os botões têm a parede livre atrás deles.
+- O relógio para quando outra tela é aberta por cima e não liga quando o sistema pede "reduzir movimento".
+- Os botões não carregam mais fotos da internet. Antes eram cerca de 24 imagens da TheMealDB só na tela inicial.
 
 ## Dependências e permissões
 

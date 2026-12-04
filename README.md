@@ -1,4 +1,4 @@
-# Coolinary
+# Casa Cuia
 
 Aplicativo Flutter de receitas com consumo da API pública TheMealDB, autenticação Google pelo Supabase e um catálogo colaborativo de receitas.
 

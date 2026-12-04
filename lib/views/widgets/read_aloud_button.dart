@@ -58,7 +58,9 @@ class _ReadAloudButtonState extends State<ReadAloudButton> {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.tonalIcon(
+    // Ação secundária: contorno verde sobre o papel (o verde cheio fica
+    // reservado para a ação principal da tela).
+    return OutlinedButton.icon(
       onPressed: _toggle,
       icon: Icon(_speaking ? Icons.stop_circle_outlined : Icons.volume_up),
       label: Text(_speaking ? 'Parar leitura' : widget.label),

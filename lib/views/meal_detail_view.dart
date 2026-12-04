@@ -5,6 +5,8 @@ import '../models/meal_detail.dart';
 import '../services/voice_service.dart';
 import '../viewmodels/meal_detail_viewmodel.dart';
 import '../viewmodels/view_state.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
 import 'widgets/read_aloud_button.dart';
 import 'widgets/responsive_safe_area.dart';
 import 'widgets/state_widgets.dart';
@@ -118,12 +120,12 @@ class _MealDetailContent extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
       decoration: BoxDecoration(
-        color: scheme.primaryContainer.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(14),
+        color: scheme.primaryContainer.withValues(alpha: 0.7),
+        border: Border.all(color: DecoColors.ouroVelho, width: 0.8),
       ),
       child: Row(
         children: [
-          Icon(Icons.translate, size: 20, color: scheme.onPrimaryContainer),
+          const Icon(Icons.translate, size: 20, color: DecoColors.terracota),
           const SizedBox(width: 10),
           Expanded(child: Text(message)),
           if (viewModel.hasTranslation)
@@ -136,108 +138,147 @@ class _MealDetailContent extends StatelessWidget {
     );
   }
 
+  /// Título de seção dentro da ficha: VERSALETE — losango — linha.
+  Widget _sectionTitle(String text) => Semantics(
+    header: true,
+    child: DiamondDivider(
+      label: text.toUpperCase(),
+      color: DecoColors.ouroVelho,
+      style: DecoFonts.labelStyle(
+        size: 12.5,
+        spacing: 2.4,
+        color: DecoColors.terracota,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final compact = MediaQuery.sizeOf(context).width < 480;
 
+    // A receita vira uma "ficha" de papel creme dentro da moldura Art Déco,
+    // com a foto do prato emoldurada como um quadro do museu.
     return SliverPadding(
-      padding: const EdgeInsets.all(16),
-      sliver: SliverList(
-        delegate: SliverChildListDelegate([
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                meal.thumbUrl,
-                fit: BoxFit.cover,
-                semanticLabel: _imageDescription,
-                errorBuilder: (context, error, stackTrace) => Center(
-                  child: Icon(
-                    Icons.restaurant,
-                    size: 64,
-                    semanticLabel: 'Foto de ${meal.name} indisponível',
+      padding: EdgeInsets.fromLTRB(compact ? 12 : 16, 8, compact ? 12 : 16, 32),
+      sliver: SliverToBoxAdapter(
+        child: DecoFrame(
+          color: DecoColors.ouroVelho,
+          fill: const Color(0xFFFCF8F1),
+          shadowColor: Colors.black,
+          padding: EdgeInsets.fromLTRB(
+            compact ? 18 : 30,
+            30,
+            compact ? 18 : 30,
+            26,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DecoPhotoFrame(
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Image.network(
+                    meal.thumbUrl,
+                    fit: BoxFit.cover,
+                    semanticLabel: _imageDescription,
+                    errorBuilder: (context, error, stackTrace) => Center(
+                      child: Icon(
+                        Icons.restaurant,
+                        size: 64,
+                        color: DecoColors.terracota,
+                        semanticLabel: 'Foto de ${meal.name} indisponível',
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            header: true,
-            child: Text(meal.name, style: textTheme.headlineSmall),
-          ),
-          const SizedBox(height: 12),
-          _translationNotice(context),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ReadAloudButton(
-              // Troca de idioma recria o botão e para a leitura em curso.
-              key: ValueKey(_portuguese),
-              textBuilder: () => _textToRead,
-              language: _portuguese
-                  ? VoiceLanguage.portuguese
-                  : VoiceLanguage.english,
-              label: _portuguese
-                  ? 'Ouvir receita'
-                  : 'Ouvir receita (em inglês)',
-            ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (meal.category.isNotEmpty)
-                Semantics(
-                  label: 'Categoria: ${viewModel.categoryLabel}',
-                  excludeSemantics: true,
-                  child: Chip(
-                    avatar: const Icon(Icons.category, size: 18),
-                    label: Text(viewModel.categoryLabel),
-                  ),
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: Text(
+                  meal.name,
+                  textAlign: TextAlign.center,
+                  style: DecoFonts.titleStyle(size: compact ? 30 : 36),
                 ),
-              if (meal.area.isNotEmpty)
-                Semantics(
-                  label: 'Culinária: ${viewModel.areaLabel}',
-                  excludeSemantics: true,
-                  child: Chip(
-                    avatar: const Icon(Icons.public, size: 18),
-                    label: Text(viewModel.areaLabel),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Semantics(
-            header: true,
-            child: Text(
-              'Ingredientes (${meal.ingredients.length})',
-              style: textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 8),
-          ...meal.ingredients.map(
-            (item) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  const ExcludeSemantics(child: Text('•  ')),
-                  Expanded(child: Text(item)),
+                  if (meal.category.isNotEmpty)
+                    Semantics(
+                      label: 'Categoria: ${viewModel.categoryLabel}',
+                      excludeSemantics: true,
+                      child: Chip(
+                        avatar: const Icon(Icons.category, size: 18),
+                        label: Text(viewModel.categoryLabel),
+                      ),
+                    ),
+                  if (meal.area.isNotEmpty)
+                    Semantics(
+                      label: 'Culinária: ${viewModel.areaLabel}',
+                      excludeSemantics: true,
+                      child: Chip(
+                        avatar: const Icon(Icons.public, size: 18),
+                        label: Text(viewModel.areaLabel),
+                      ),
+                    ),
                 ],
               ),
-            ),
+              const SizedBox(height: 16),
+              _translationNotice(context),
+              const SizedBox(height: 14),
+              Center(
+                child: ReadAloudButton(
+                  // Troca de idioma recria o botão e para a leitura em curso.
+                  key: ValueKey(_portuguese),
+                  textBuilder: () => _textToRead,
+                  language: _portuguese
+                      ? VoiceLanguage.portuguese
+                      : VoiceLanguage.english,
+                  label: _portuguese
+                      ? 'Ouvir receita'
+                      : 'Ouvir receita (em inglês)',
+                ),
+              ),
+              const SizedBox(height: 24),
+              _sectionTitle('Ingredientes (${meal.ingredients.length})'),
+              const SizedBox(height: 12),
+              ...meal.ingredients.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const ExcludeSemantics(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 6, right: 12),
+                          child: Icon(
+                            Icons.square,
+                            size: 7,
+                            color: DecoColors.ouroVelho,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(item, style: const TextStyle(height: 1.45)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              _sectionTitle('Modo de preparo'),
+              const SizedBox(height: 12),
+              Text(
+                meal.instructions,
+                style: const TextStyle(height: 1.6, fontSize: 15.5),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Semantics(
-            header: true,
-            child: Text('Modo de preparo', style: textTheme.titleLarge),
-          ),
-          const SizedBox(height: 8),
-          Text(meal.instructions),
-        ]),
+        ),
       ),
     );
   }

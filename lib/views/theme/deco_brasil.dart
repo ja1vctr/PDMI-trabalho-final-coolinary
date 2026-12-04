@@ -57,4 +57,17 @@ abstract final class DecoFonts {
     color: color,
     height: 1.3,
   );
+
+  /// Título em Poiret One. A fonte é fina: o "traço fantasma" (sombra sem
+  /// desfoque) engrossa o desenho e melhora a leitura sem trocar a fonte.
+  static TextStyle titleStyle({
+    double size = 22,
+    Color color = DecoColors.mata,
+  }) => TextStyle(
+    fontFamily: display,
+    fontSize: size,
+    height: 1.15,
+    color: color,
+    shadows: [Shadow(color: color, blurRadius: 0.4)],
+  );
 }

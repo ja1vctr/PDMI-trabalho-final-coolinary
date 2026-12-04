@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 import '../models/community_categories.dart';
 import '../models/community_recipe.dart';
 import '../viewmodels/community_recipe_form_viewmodel.dart';
-import 'theme/app_theme.dart';
+import 'theme/deco_brasil.dart';
+import 'widgets/deco/deco_ornaments.dart';
 import 'widgets/dictation_button.dart';
 import 'widgets/responsive_safe_area.dart';
 
@@ -176,7 +177,6 @@ class _CommunityRecipeFormState extends State<_CommunityRecipeForm> {
               autofocus: true,
               child: Scaffold(
                 body: ResponsiveSafeArea(
-                  backgroundAsset: 'assets/listas_background.jpg',
                   child: CustomScrollView(
                     slivers: [
                       SliverAppBar(
@@ -186,7 +186,6 @@ class _CommunityRecipeFormState extends State<_CommunityRecipeForm> {
                         centerTitle: true,
                         backgroundColor: Colors.transparent,
                         surfaceTintColor: Colors.transparent,
-                        foregroundColor: Colors.white,
                         elevation: 0,
                         scrolledUnderElevation: 0,
                         pinned: false,
@@ -196,176 +195,194 @@ class _CommunityRecipeFormState extends State<_CommunityRecipeForm> {
                       SliverPadding(
                         padding: const EdgeInsets.all(16),
                         sliver: SliverToBoxAdapter(
-                          child: Card(
-                            clipBehavior: Clip.antiAlias,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                          // Mesma caixa do login: papel, filete dourado
+                          // duplo e cantos em degrau.
+                          child: DecoFrame(
+                            color: DecoColors.ouroVelho,
+                            fill: const Color(0xFFFCF8F1),
+                            shadowColor: Colors.black,
+                            padding: EdgeInsets.fromLTRB(
+                              MediaQuery.sizeOf(context).width < 480 ? 18 : 28,
+                              30,
+                              MediaQuery.sizeOf(context).width < 480 ? 18 : 28,
+                              24,
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Form(
-                                key: _formKey,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      isEditing
-                                          ? 'Atualize os dados da receita compartilhada.'
-                                          : 'Cadastre uma receita para toda a comunidade.',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium,
+                            child: Form(
+                              key: _formKey,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    'CADERNO DA COMUNIDADE',
+                                    textAlign: TextAlign.center,
+                                    style: DecoFonts.labelStyle(
+                                      size: 12,
+                                      spacing: 3,
+                                      color: DecoColors.terracota,
                                     ),
-                                    const SizedBox(height: 20),
-                                    TextFormField(
-                                      controller: _nameController,
-                                      enabled: !viewModel.saving,
-                                      decoration: _decoration(
-                                        'Nome da receita',
-                                        _nameController,
-                                      ),
-                                      maxLength: 80,
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      textInputAction: TextInputAction.next,
-                                      validator: (value) => viewModel
-                                          .validateRequired(value, 'o nome'),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    isEditing
+                                        ? 'Atualize a receita'
+                                        : 'Compartilhe uma receita',
+                                    textAlign: TextAlign.center,
+                                    style: DecoFonts.titleStyle(size: 32),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    isEditing
+                                        ? 'Atualize os dados da receita compartilhada.'
+                                        : 'Cadastre uma receita para toda a comunidade.',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: DecoColors.tinta,
                                     ),
-                                    const SizedBox(height: 16),
-                                    // Lista fechada: a mesma do filtro da
-                                    // comunidade, então o filtro sempre encontra.
-                                    DropdownButtonFormField<String>(
-                                      initialValue:
-                                          _categoryController.text
-                                              .trim()
-                                              .isEmpty
-                                          ? null
-                                          : _categoryController.text.trim(),
-                                      isExpanded: true,
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadii.field,
-                                      ),
-                                      dropdownColor: Colors.white,
-                                      menuMaxHeight: 360,
-                                      icon: const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                      ),
-                                      decoration: const InputDecoration(
-                                        labelText: 'Categoria',
-                                        prefixIcon: Icon(
-                                          Icons.category_outlined,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  const DiamondDivider(
+                                    color: DecoColors.ouroVelho,
+                                  ),
+                                  const SizedBox(height: 22),
+                                  TextFormField(
+                                    controller: _nameController,
+                                    enabled: !viewModel.saving,
+                                    decoration: _decoration(
+                                      'Nome da receita',
+                                      _nameController,
+                                    ),
+                                    maxLength: 80,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                    textInputAction: TextInputAction.next,
+                                    validator: (value) => viewModel
+                                        .validateRequired(value, 'o nome'),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  // Lista fechada: a mesma do filtro da
+                                  // comunidade, então o filtro sempre encontra.
+                                  DropdownButtonFormField<String>(
+                                    initialValue:
+                                        _categoryController.text.trim().isEmpty
+                                        ? null
+                                        : _categoryController.text.trim(),
+                                    isExpanded: true,
+                                    dropdownColor: DecoColors.papel,
+                                    menuMaxHeight: 360,
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                    ),
+                                    decoration: const InputDecoration(
+                                      labelText: 'Categoria',
+                                      prefixIcon: Icon(Icons.category_outlined),
+                                    ),
+                                    items: [
+                                      for (final option
+                                          in CommunityCategories.optionsIncluding(
+                                            _categoryController.text,
+                                          ))
+                                        DropdownMenuItem(
+                                          value: option,
+                                          child: Text(option),
                                         ),
-                                      ),
-                                      items: [
-                                        for (final option
-                                            in CommunityCategories.optionsIncluding(
-                                              _categoryController.text,
-                                            ))
-                                          DropdownMenuItem(
-                                            value: option,
-                                            child: Text(option),
-                                          ),
-                                      ],
-                                      onChanged: viewModel.saving
-                                          ? null
-                                          : (value) =>
-                                                _categoryController.text =
-                                                    value ?? '',
-                                      validator: (value) =>
-                                          value == null || value.isEmpty
-                                          ? 'Escolha uma categoria.'
-                                          : null,
+                                    ],
+                                    onChanged: viewModel.saving
+                                        ? null
+                                        : (value) => _categoryController.text =
+                                              value ?? '',
+                                    validator: (value) =>
+                                        value == null || value.isEmpty
+                                        ? 'Escolha uma categoria.'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  TextFormField(
+                                    controller: _ingredientsController,
+                                    enabled: !viewModel.saving,
+                                    decoration: _decoration(
+                                      'Ingredientes',
+                                      _ingredientsController,
+                                      helperText: 'Um por linha. Toque no microfone para ditar.',
                                     ),
-                                    const SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: _ingredientsController,
-                                      enabled: !viewModel.saving,
-                                      decoration: _decoration(
-                                        'Ingredientes',
-                                        _ingredientsController,
-                                        helperText: 'Um por linha. Toque no microfone para ditar.',
-                                      ),
-                                      maxLines: 5,
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      validator: (value) =>
-                                          viewModel.validateRequired(
-                                            value,
-                                            'os ingredientes',
-                                          ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: _instructionsController,
-                                      enabled: !viewModel.saving,
-                                      decoration: _decoration(
-                                        'Modo de preparo',
-                                        _instructionsController,
-                                      ),
-                                      maxLines: 7,
-                                      textCapitalization:
-                                          TextCapitalization.sentences,
-                                      validator: (value) =>
-                                          viewModel.validateRequired(
-                                            value,
-                                            'o modo de preparo',
-                                          ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    // Ação principal à direita (padrão de
-                                    // formulários), com saída visível ao lado.
-                                    Wrap(
-                                      alignment: WrapAlignment.end,
-                                      spacing: 12,
-                                      runSpacing: 8,
-                                      children: [
-                                        OutlinedButton(
-                                          onPressed: viewModel.saving
-                                              ? null
-                                              : _leave,
-                                          child: const Text('Cancelar'),
+                                    maxLines: 5,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                    validator: (value) =>
+                                        viewModel.validateRequired(
+                                          value,
+                                          'os ingredientes',
                                         ),
-                                        FilledButton.icon(
-                                          onPressed: viewModel.saving
-                                              ? null
-                                              : _save,
-                                          icon: const Icon(Icons.save_outlined),
-                                          label: Text(
-                                            viewModel.saving
-                                                ? 'Salvando...'
-                                                : isEditing
-                                                ? 'Salvar alterações'
-                                                : 'Cadastrar receita',
-                                          ),
-                                        ),
-                                      ],
+                                  ),
+                                  const SizedBox(height: 16),
+                                  TextFormField(
+                                    controller: _instructionsController,
+                                    enabled: !viewModel.saving,
+                                    decoration: _decoration(
+                                      'Modo de preparo',
+                                      _instructionsController,
                                     ),
-                                    if (viewModel.errorMessage.isNotEmpty) ...[
-                                      const SizedBox(height: 16),
-                                      Semantics(
-                                        liveRegion: true,
-                                        child: Text(
-                                          viewModel.errorMessage,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error,
-                                          ),
+                                    maxLines: 7,
+                                    textCapitalization:
+                                        TextCapitalization.sentences,
+                                    validator: (value) =>
+                                        viewModel.validateRequired(
+                                          value,
+                                          'o modo de preparo',
+                                        ),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  // Ações centralizadas na caixa, como no
+                                  // login: a principal (verde) por último.
+                                  Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: 12,
+                                    runSpacing: 8,
+                                    children: [
+                                      OutlinedButton(
+                                        onPressed: viewModel.saving
+                                            ? null
+                                            : _leave,
+                                        child: const Text('Cancelar'),
+                                      ),
+                                      FilledButton.icon(
+                                        onPressed: viewModel.saving
+                                            ? null
+                                            : _save,
+                                        icon: const Icon(Icons.save_outlined),
+                                        label: Text(
+                                          viewModel.saving
+                                              ? 'Salvando...'
+                                              : isEditing
+                                              ? 'Salvar alterações'
+                                              : 'Cadastrar receita',
                                         ),
                                       ),
                                     ],
-                                    if (viewModel.saving) ...[
-                                      const SizedBox(height: 16),
-                                      const LinearProgressIndicator(
-                                        semanticsLabel: 'Salvando receita',
+                                  ),
+                                  if (viewModel.errorMessage.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    Semantics(
+                                      liveRegion: true,
+                                      child: Text(
+                                        viewModel.errorMessage,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
                                       ),
-                                    ],
+                                    ),
                                   ],
-                                ),
+                                  if (viewModel.saving) ...[
+                                    const SizedBox(height: 16),
+                                    const LinearProgressIndicator(
+                                      semanticsLabel: 'Salvando receita',
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ),
